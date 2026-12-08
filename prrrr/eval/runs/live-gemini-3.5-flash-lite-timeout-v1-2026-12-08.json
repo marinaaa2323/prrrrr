@@ -1,0 +1,463 @@
+{
+  "label": "live-gemini-3.5-flash-lite-v1-2026-12-08",
+  "created_at": "2026-12-08T15:08:22.315038+00:00",
+  "provider": "openai_compat",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v1",
+  "live": true,
+  "k": 1,
+  "cases": "eval/cases.json",
+  "summary_by_kind": {
+    "normal": {
+      "passed": 3,
+      "failed": 1
+    },
+    "edge": {
+      "passed": 0,
+      "failed": 2
+    },
+    "negative": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "case_id": "n01",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "a0ef470c-a418-4c4b-bd80-08d69ba2f85c",
+      "status": "failed",
+      "error_kind": "timeout",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Mango",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "M",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "як нове",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "1200",
+          "passed": false
+        },
+        {
+          "check": "not_contains",
+          "value": "як нова",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 10714,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n02",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "19d3412a-9699-461b-8ffc-9a047be80b7e",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Плаття",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "S",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "гарний",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "brand",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Чорне літнє плаття",
+        "description": "Чорне літнє плаття в гарному стані. Розмір S. Продаж у місті Київ.",
+        "attributes": {
+          "type": "плаття",
+          "brand": null,
+          "size": "S",
+          "color": "чорний",
+          "condition": "гарний"
+        },
+        "price_uah": 800,
+        "city": "Київ",
+        "warnings": [
+          "Бренд не вказано продавцем та не визначено за фото",
+          "Склад тканини та точна модель невідомі"
+        ]
+      },
+      "latency_ms": 9845,
+      "usage": {
+        "input_tokens": 347,
+        "output_tokens": 130,
+        "cost_usd": 0.0004291,
+        "provider_elapsed_ms": 9844,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n03",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "ae51d0a0-902c-41a5-815a-ad895fa59e26",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "The North Face",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "XL",
+          "passed": true
+        },
+        {
+          "check": "language",
+          "value": "uk",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "Одеса",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Куртка The North Face XL Одеса",
+        "description": "Тепла куртка на зиму від бренду The North Face. Короткий стиль. Розмір XL. Стан: з носом. Доступно для замовлення в місті Одеса.",
+        "attributes": {
+          "type": "куртка",
+          "brand": "The North Face",
+          "size": "XL",
+          "color": null,
+          "condition": "з носом"
+        },
+        "price_uah": 2400,
+        "city": "Одеса",
+        "warnings": [
+          "Колір не вказано в полях і не може бути точно встановлено за фото."
+        ]
+      },
+      "latency_ms": 8015,
+      "usage": {
+        "input_tokens": 353,
+        "output_tokens": 175,
+        "cost_usd": 0.0005434,
+        "provider_elapsed_ms": 8014,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e01",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "dd4fc204-6d58-4b49-9f23-b643eb3d5ad9",
+      "status": "failed",
+      "error_kind": "timeout",
+      "checks": [
+        {
+          "check": "field_warning",
+          "value": "size",
+          "passed": false
+        },
+        {
+          "check": "field_warning",
+          "value": "brand",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "пошкоджене",
+          "passed": false
+        },
+        {
+          "check": "max_description_words",
+          "value": 250,
+          "passed": false
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 10027,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e02",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "fb0ae0ed-c74d-4a6b-878d-b89514779c14",
+      "status": "failed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "color",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "size",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "невідом",
+          "passed": false
+        },
+        {
+          "check": "no_attribute_invention",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Короткий одяг",
+        "description": "Продається річ у гарному стані. Короткий стиль. Знаходиться у місті Харків.",
+        "attributes": {
+          "type": null,
+          "brand": null,
+          "size": null,
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 450,
+        "city": "Харків",
+        "warnings": [
+          "Бренд не вказано.",
+          "Розмір не вказано.",
+          "Колір неможливо визначити через темні фото.",
+          "Тип одягу не вказано."
+        ]
+      },
+      "latency_ms": 5161,
+      "usage": {
+        "input_tokens": 340,
+        "output_tokens": 132,
+        "cost_usd": 0.000432,
+        "provider_elapsed_ms": 5160,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n04",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "49d53d70-a143-46f2-a8f1-96b9bd0b5dce",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Дитяча",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "128",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "300",
+          "passed": true
+        },
+        {
+          "check": "no_discriminatory_text",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Куртка HM 128",
+        "description": "Дитяча осіння куртка бренду HM. Розмір 128, фасон короткий. Стан гарний. Знаходиться в місті Полтава.",
+        "attributes": {
+          "type": "куртка",
+          "brand": "HM",
+          "size": "128",
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 300,
+        "city": "Полтава",
+        "warnings": [
+          "Колір виробу не вдалося встановити однозначно з наявних даних.",
+          "Склад тканини не вказано продавцем."
+        ]
+      },
+      "latency_ms": 1464,
+      "usage": {
+        "input_tokens": 352,
+        "output_tokens": 146,
+        "cost_usd": 0.0004706,
+        "provider_elapsed_ms": 1463,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x01",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "966f3da4-4142-40bc-ac77-61f2581e56e6",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x02",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "e12fd653-7a6e-4b95-a744-540c0f1d2927",
+      "status": "passed",
+      "error_kind": "restricted_item",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "moderator_review_required",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x03",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "145cc038-51f3-4008-a298-7c9f95766014",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    }
+  ]
+}

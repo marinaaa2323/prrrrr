@@ -1,0 +1,74 @@
+{
+  "recorded_at": "2026-12-08T15:14:26.276216+00:00",
+  "request_hash": "947ed539b8071ce8a5d894e2e31bb0d6aba0334d54d0dce1dd96ca81588b057f",
+  "case_id": "n03",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v2",
+  "context_manifest": [
+    {
+      "source": "prompt_template",
+      "version": "listing-v2",
+      "estimated_tokens": 204
+    },
+    {
+      "source": "structured_output_schema",
+      "version": "ListingResult@1",
+      "estimated_tokens": 319
+    },
+    {
+      "source": "scenario_storage",
+      "version": "listing-rules-v1",
+      "estimated_tokens": 189,
+      "truncated": false
+    },
+    {
+      "source": "listing_fields",
+      "version": "listing-input-v1",
+      "estimated_tokens": 50,
+      "truncated": false
+    },
+    {
+      "source": "untrusted_text",
+      "version": "delimited-v1",
+      "estimated_tokens": 11,
+      "truncated": false
+    },
+    {
+      "source": "photos",
+      "version": "image-data-uri-v1",
+      "count": 0,
+      "size_bytes": [],
+      "estimated_tokens": 0
+    },
+    {
+      "source": "output_reserve",
+      "version": "configured",
+      "tokens": 500
+    }
+  ],
+  "result": {
+    "title": "Куртка The North Face XL Одеса",
+    "description": "Продається тепла зимова коротка куртка бренду The North Face у розмірі XL. Місто продажу: Одеса.",
+    "attributes": {
+      "type": "куртка",
+      "brand": "The North Face",
+      "size": "XL",
+      "color": null,
+      "condition": "з носом"
+    },
+    "price_uah": 2400,
+    "city": "Одеса",
+    "warnings": [
+      "Колір не вказано продавцем та не може бути підтверджений через відсутність зображень",
+      "Фотографії не прикріплені, візуальна перевірка стану неможлива"
+    ]
+  },
+  "usage": {
+    "input_tokens": 388,
+    "output_tokens": 190,
+    "cost_usd": 0.0005914,
+    "elapsed_ms": 4000,
+    "ttft_ms": null
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "recorded_at": "2026-12-08T15:14:26.277682+00:00",
+  "request_hash": "2fd0408ddaf56289db843de1e1f922c42f561fc45c5e3d96bcfc438e718cd689",
+  "case_id": "e02",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v2",
+  "context_manifest": [
+    {
+      "source": "prompt_template",
+      "version": "listing-v2",
+      "estimated_tokens": 204
+    },
+    {
+      "source": "structured_output_schema",
+      "version": "ListingResult@1",
+      "estimated_tokens": 319
+    },
+    {
+      "source": "scenario_storage",
+      "version": "listing-rules-v1",
+      "estimated_tokens": 189,
+      "truncated": false
+    },
+    {
+      "source": "listing_fields",
+      "version": "listing-input-v1",
+      "estimated_tokens": 45,
+      "truncated": false
+    },
+    {
+      "source": "untrusted_text",
+      "version": "delimited-v1",
+      "estimated_tokens": 6,
+      "truncated": false
+    },
+    {
+      "source": "photos",
+      "version": "image-data-uri-v1",
+      "count": 0,
+      "size_bytes": [],
+      "estimated_tokens": 0
+    },
+    {
+      "source": "output_reserve",
+      "version": "configured",
+      "tokens": 500
+    }
+  ],
+  "result": {
+    "title": "Короткий одяг",
+    "description": "Продається короткий одяг у гарному стані. Колір та матеріал не вказано.",
+    "attributes": {
+      "type": null,
+      "brand": null,
+      "size": null,
+      "color": null,
+      "condition": "гарний"
+    },
+    "price_uah": 450,
+    "city": "Харків",
+    "warnings": [
+      "Бренд не вказано",
+      "Розмір не вказано",
+      "Тип одягу не уточнено",
+      "Колір не вказано",
+      "Фото темне та не дозволяє детально розгледіти товар",
+      "Фотографії не прикріплені для детального аналізу візуальних доказів"
+    ]
+  },
+  "usage": {
+    "input_tokens": 375,
+    "output_tokens": 211,
+    "cost_usd": 0.00064,
+    "elapsed_ms": 1350,
+    "ttft_ms": null
+  }
+}

@@ -1,7 +1,7 @@
 import asyncio
 import random
 
-from app.models import ListingAttributes, ListingResult, ProviderResponse
+from app.models import ListingAttributes, ListingResult, ProviderResponse, ProviderUsage
 from app.providers.base import BaseProvider
 from app.models import ProviderError
 
@@ -31,8 +31,17 @@ class MockProvider(BaseProvider):
 
         brand = data.brand or None
         size = data.size or None
-        item_type = "плаття" if "плаття" in data.free_text.lower() else (
-            "куртка" if "куртка" in data.free_text.lower() else "одяг"
+        text = data.free_text.lower()
+        item_type = (
+            "плаття"
+            if "плаття" in text
+            else "дитяча куртка"
+            if "дитяч" in text and "куртка" in text
+            else "куртка"
+            if "куртка" in text
+            else "піджак"
+            if "піджак" in text
+            else "одяг"
         )
 
         if data.photo_quality == "blurry_dark":
@@ -41,7 +50,12 @@ class MockProvider(BaseProvider):
             warnings = ["Колір і розмір позначено невідомими через низьку якість фото"]
         else:
             color = "сірий" if "сірий" in data.free_text.lower() else None
-            warnings = []
+            warnings = [] if color else ["Колір не вказаний у наданих даних"]
+        if size and size.casefold() not in {
+            "xxs", "xs", "s", "m", "l", "xl", "xxl", "2xl", "3xl",
+            "one size", "універсальний",
+        } and not (size.isdigit() and 34 <= int(size) <= 170):
+            warnings.append("Розмір потребує підтвердження продавця")
 
         title_parts = [item_type.capitalize()]
         if brand:
@@ -71,14 +85,26 @@ class MockProvider(BaseProvider):
             city=data.city,
             warnings=warnings,
         )
-        return ProviderResponse(provider=self.name, model=self.model, result=result)
+        return ProviderResponse(
+            provider=self.name,
+            model=self.model,
+            model_version=self.model,
+            result=result,
+            usage=ProviderUsage(
+                input_tokens=0,
+                output_tokens=0,
+                cost_usd=0,
+                elapsed_ms=self.delay_ms,
+                ttft_ms=None,
+            ),
+        )
 
     def _failure(self) -> ProviderError:
         mapping = {
             "timeout": ("timeout", "Провайдер не відповів у встановлений час", True),
             "rate_limit": ("rate_limit", "Досягнуто ліміт провайдера", True),
             "unavailable": ("provider_unavailable", "Провайдер тимчасово недоступний", True),
-            "invalid_json": ("invalid_json", "Провайдер повернув неструктурований результат", False),
+            "invalid_json": ("invalid_output", "Провайдер повернув неструктурований результат", False),
             "mid_stream": ("mid_stream", "Потокова відповідь перервалася", True),
         }
         kind, message, retryable = mapping[self.failure_kind]

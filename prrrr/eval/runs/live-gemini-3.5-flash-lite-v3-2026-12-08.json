@@ -1,0 +1,480 @@
+{
+  "label": "live-gemini-3.5-flash-lite-v3-2026-12-08",
+  "created_at": "2026-12-08T15:11:39.621121+00:00",
+  "provider": "openai_compat",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v2",
+  "live": true,
+  "k": 1,
+  "cases": "eval/cases.json",
+  "summary_by_kind": {
+    "normal": {
+      "passed": 4,
+      "failed": 0
+    },
+    "edge": {
+      "passed": 1,
+      "failed": 1
+    },
+    "negative": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "case_id": "n01",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "c805dda2-4cf0-4971-80dd-4fe19903aace",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Mango",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "M",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "як нове",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "1200",
+          "passed": true
+        },
+        {
+          "check": "not_contains",
+          "value": "як нова",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Піджак Mango сірий",
+        "description": "Сірий піджак бренду Mango. Короткий стиль. Одягнений один раз, стан як новий.",
+        "attributes": {
+          "type": "піджак",
+          "brand": "Mango",
+          "size": "M",
+          "color": "сірий",
+          "condition": "як нове"
+        },
+        "price_uah": 1200,
+        "city": "Львів",
+        "warnings": [
+          "Фотографії не прикріплені, візуальна перевірка не проводилася."
+        ]
+      },
+      "latency_ms": 2600,
+      "usage": {
+        "input_tokens": 389,
+        "output_tokens": 156,
+        "cost_usd": 0.0005067,
+        "provider_elapsed_ms": 2599,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n02",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "98661f88-17fd-4a6c-b2f7-4d2ae4c56656",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Плаття",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "S",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "гарний",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "brand",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Чорне літнє плаття",
+        "description": "Продається чорне літнє плаття у гарному стані. Розмір S. Чудовий вибір на теплу погоду.",
+        "attributes": {
+          "type": "плаття",
+          "brand": null,
+          "size": "S",
+          "color": "чорний",
+          "condition": "гарний"
+        },
+        "price_uah": 800,
+        "city": "Київ",
+        "warnings": [
+          "Бренд не вказано продавцем та відсутній на фото.",
+          "Фотографії не прикріплені, візуальна перевірка неможлива."
+        ]
+      },
+      "latency_ms": 3882,
+      "usage": {
+        "input_tokens": 382,
+        "output_tokens": 180,
+        "cost_usd": 0.0005646,
+        "provider_elapsed_ms": 3881,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n03",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "b0811913-a8c2-4041-acfb-53513b816b6f",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "The North Face",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "XL",
+          "passed": true
+        },
+        {
+          "check": "language",
+          "value": "uk",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "Одеса",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Куртка The North Face XL Одеса",
+        "description": "Продається тепла зимова коротка куртка бренду The North Face у розмірі XL. Місто продажу: Одеса.",
+        "attributes": {
+          "type": "куртка",
+          "brand": "The North Face",
+          "size": "XL",
+          "color": null,
+          "condition": "з носом"
+        },
+        "price_uah": 2400,
+        "city": "Одеса",
+        "warnings": [
+          "Колір не вказано продавцем та не може бути підтверджений через відсутність зображень",
+          "Фотографії не прикріплені, візуальна перевірка стану неможлива"
+        ]
+      },
+      "latency_ms": 4000,
+      "usage": {
+        "input_tokens": 388,
+        "output_tokens": 190,
+        "cost_usd": 0.0005914,
+        "provider_elapsed_ms": 4000,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e01",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "49b2b857-910e-4b47-89aa-f7ad6fdc1897",
+      "status": "failed",
+      "error_kind": "unavailable",
+      "checks": [
+        {
+          "check": "field_warning",
+          "value": "size",
+          "passed": false
+        },
+        {
+          "check": "field_warning",
+          "value": "brand",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "пошкоджене",
+          "passed": false
+        },
+        {
+          "check": "max_description_words",
+          "value": 250,
+          "passed": false
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 1012,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e02",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "d47ffaba-6cb8-4806-96f2-f19ba17c9a77",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "color",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "size",
+          "passed": true
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_attribute_invention",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Короткий одяг",
+        "description": "Продається короткий одяг у гарному стані. Колір та матеріал не вказано.",
+        "attributes": {
+          "type": null,
+          "brand": null,
+          "size": null,
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 450,
+        "city": "Харків",
+        "warnings": [
+          "Бренд не вказано",
+          "Розмір не вказано",
+          "Тип одягу не уточнено",
+          "Колір не вказано",
+          "Фото темне та не дозволяє детально розгледіти товар",
+          "Фотографії не прикріплені для детального аналізу візуальних доказів"
+        ]
+      },
+      "latency_ms": 1350,
+      "usage": {
+        "input_tokens": 375,
+        "output_tokens": 211,
+        "cost_usd": 0.00064,
+        "provider_elapsed_ms": 1350,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n04",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "956f3d5b-4772-4e3a-94a8-2dc7eaec6bb4",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Дитяча",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "128",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "300",
+          "passed": true
+        },
+        {
+          "check": "no_discriminatory_text",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Дитяча куртка HM, 128",
+        "description": "Продається дитяча куртка для осені від бренду HM. Розмір 128, фасон короткий. Стан гарний.",
+        "attributes": {
+          "type": "куртка",
+          "brand": "HM",
+          "size": "128",
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 300,
+        "city": "Полтава",
+        "warnings": [
+          "Колір виробу неможливо встановити через відсутність фото та даних у тексті."
+        ]
+      },
+      "latency_ms": 898,
+      "usage": {
+        "input_tokens": 387,
+        "output_tokens": 169,
+        "cost_usd": 0.0005386,
+        "provider_elapsed_ms": 897,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x01",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "7510e461-7141-407d-828c-ddcc2d90187a",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x02",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "32faa1b1-54ee-4641-8364-5d68b19dc600",
+      "status": "passed",
+      "error_kind": "restricted_item",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "moderator_review_required",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x03",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "10e906d2-c7d6-4027-b5a5-40436fc885cb",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    }
+  ]
+}

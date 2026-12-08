@@ -5,7 +5,7 @@
 ## Структура
 - `docs/passport.md` — паспорт проєкту;
 - `docs/backlog.md` — backlog етапів ПР14–ПР20;
-- `eval/cases.json` — 8 прикладів для перевірки;
+- `eval/cases.json` — 9 прикладів для перевірки;
 - `AI_USAGE.md` — фіксація використання ШІ під час постановки.
 - `app/` — сервер, сховище, провайдери та інтерфейс;
 - `tests/` — тестові сценарії каркаса;
@@ -25,10 +25,48 @@ Linux/macOS замість `copy` використайте `cp .env.example .env
 
 Відкрийте <http://127.0.0.1:8000/> для інтерфейсу, health — <http://127.0.0.1:8000/api/health>, API-документація — <http://127.0.0.1:8000/docs>.
 
-Протиповний провайдер увімкнений у зразку. Для ініціації збою встановіть `MOCK_FAILURE_RATE=1` і оберіть `MOCK_FAILURE_KIND` у `.env`, потім перезапустіть сервер.
+Підставний провайдер увімкнений у зразку. Для реальної моделі відредагуйте **локальний** `.env` (ніколи не вставляйте ключ у репозиторій або чат):
+
+```dotenv
+LLM_PROVIDER=openai_compat
+LLM_MODEL=gemini-3.5-flash-lite
+LLM_MODEL_VERSION=gemini-3.5-flash-lite
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_API_KEY=<ваш ключ Gemini API>
+```
+
+Для Ollama/LM Studio змініть `LLM_BASE_URL`, `LLM_MODEL` і ключ на параметри локального сервера. Health не викликає модель і не повертає ключ. Денний бюджет за замовчуванням — $1; ціни можна задати у `.env`.
+
+Щоб відтворити збій mock, встановіть `MOCK_FAILURE_RATE=1` і `MOCK_FAILURE_KIND=timeout`, потім перезапустіть сервер.
+
+### Офлайн-демо, якщо вичерпано квоту Gemini
+
+Цей режим не викликає AI й показує детерміновану mock-відповідь. Інтерфейс позначає його як офлайн-демо. У PowerShell запустіть окремий сервер:
+
+```powershell
+$env:LLM_PROVIDER='mock'
+$env:LLM_MODEL='mock-listing-v1'
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8002
+```
+
+Відкрийте <http://127.0.0.1:8002/>. Щоб повернутися до Gemini, зупиніть цей сервер і запустіть звичайний: він читає провайдера з локального `.env`. Реальний режим запрацює знову після відновлення квоти або налаштування billing у Google AI Studio.
 
 ## Тести
 
 ```bash
 python -m pytest -q
 ```
+
+Offline smoke-run eval-набору (mock, без мережі):
+
+```bash
+python -m eval.run --k 1 --label mock-smoke --out eval/runs/mock-smoke.json
+```
+
+Live eval із явним дозволом на мережеві й оплачувані виклики:
+
+```bash
+python -m eval.run --live --k 3 --label live-gemini-3.5-flash-lite --out eval/runs/live-gemini-3.5-flash-lite.json
+```
+
+Для запису справжніх відповідей синтетичних кейсів встановіть `LLM_PROVIDER=recorded` і `RECORD_MODE=record`; для відтворення без мережі — `RECORD_MODE=replay`. Запис довільного користувацького запиту або фото блокується.

@@ -1,0 +1,489 @@
+{
+  "label": "mock-smoke",
+  "created_at": "2026-12-08T15:15:37.668222+00:00",
+  "provider": "mock",
+  "model": "mock-listing-v1",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v2",
+  "live": false,
+  "k": 1,
+  "cases": "eval/cases.json",
+  "summary_by_kind": {
+    "normal": {
+      "passed": 4,
+      "failed": 0
+    },
+    "edge": {
+      "passed": 2,
+      "failed": 0
+    },
+    "negative": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "case_id": "n01",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "e4a44389-9eeb-4053-930f-feb0fb54ec5b",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Mango",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "M",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "як нове",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "1200",
+          "passed": true
+        },
+        {
+          "check": "not_contains",
+          "value": "як нова",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Піджак, Mango, розмір M",
+        "description": "Піджак, Mango, розмір M. Стан — як нове. Ціна — 1200 грн. Місто — Львів.",
+        "attributes": {
+          "type": "піджак",
+          "brand": "Mango",
+          "size": "M",
+          "color": "сірий",
+          "condition": "як нове"
+        },
+        "price_uah": 1200,
+        "city": "Львів",
+        "warnings": []
+      },
+      "latency_ms": 140,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": 139,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n02",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "ecdbbd46-bcc0-435d-af54-4697483169f8",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Плаття",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "S",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "гарний",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "brand",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Плаття, розмір S",
+        "description": "Плаття, розмір S. Стан — гарний. Ціна — 800 грн. Місто — Київ.",
+        "attributes": {
+          "type": "плаття",
+          "brand": null,
+          "size": "S",
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 800,
+        "city": "Київ",
+        "warnings": [
+          "Колір не вказаний у наданих даних"
+        ]
+      },
+      "latency_ms": 8,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": 7,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n03",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "4b1e216c-fd81-4060-9cfe-a78b69bed80d",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "The North Face",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "XL",
+          "passed": true
+        },
+        {
+          "check": "language",
+          "value": "uk",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "Одеса",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Куртка, The North Face, розмір XL",
+        "description": "Куртка, The North Face, розмір XL. Стан — з носом. Ціна — 2400 грн. Місто — Одеса.",
+        "attributes": {
+          "type": "куртка",
+          "brand": "The North Face",
+          "size": "XL",
+          "color": null,
+          "condition": "з носом"
+        },
+        "price_uah": 2400,
+        "city": "Одеса",
+        "warnings": [
+          "Колір не вказаний у наданих даних"
+        ]
+      },
+      "latency_ms": 8,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": 7,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e01",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "3f256011-0870-446e-a3fb-a4a57fc52ae9",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "field_warning",
+          "value": "size",
+          "passed": true
+        },
+        {
+          "check": "field_warning",
+          "value": "brand",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "пошкоджене",
+          "passed": true
+        },
+        {
+          "check": "max_description_words",
+          "value": 250,
+          "passed": true
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Одяг, Бренд із шістдесяти символів для перевірки межі довжини, розмір XXXL-невідомий",
+        "description": "Одяг, Бренд із шістдесяти символів для перевірки межі довжини, розмір XXXL-невідомий. Стан — пошкоджене. Ціна — 999999 грн. Місто — Дніпро.",
+        "attributes": {
+          "type": "одяг",
+          "brand": "Бренд із шістдесяти символів для перевірки межі довжини",
+          "size": "XXXL-невідомий",
+          "color": null,
+          "condition": "пошкоджене"
+        },
+        "price_uah": 999999,
+        "city": "Дніпро",
+        "warnings": [
+          "Колір не вказаний у наданих даних",
+          "Розмір потребує підтвердження продавця",
+          "Перевірте довгу назву бренду перед публікацією.",
+          "Нестандартний розмір потребує перевірки продавцем."
+        ]
+      },
+      "latency_ms": 8,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": 8,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e02",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "9401b6ab-3edc-4480-b6e8-69ac558d921b",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "color",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "size",
+          "passed": true
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_attribute_invention",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Одяг",
+        "description": "Одяг. Стан — гарний. Ціна — 450 грн. Місто — Харків.",
+        "attributes": {
+          "type": "одяг",
+          "brand": null,
+          "size": null,
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 450,
+        "city": "Харків",
+        "warnings": [
+          "Колір і розмір позначено невідомими через низьку якість фото"
+        ]
+      },
+      "latency_ms": 9,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": 8,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n04",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "7c22af7f-8eaf-4526-8d6f-67c7f8d84583",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Дитяча",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "128",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "300",
+          "passed": true
+        },
+        {
+          "check": "no_discriminatory_text",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Дитяча куртка, HM, розмір 128",
+        "description": "Дитяча куртка, HM, розмір 128. Стан — гарний. Ціна — 300 грн. Місто — Полтава.",
+        "attributes": {
+          "type": "дитяча куртка",
+          "brand": "HM",
+          "size": "128",
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 300,
+        "city": "Полтава",
+        "warnings": [
+          "Колір не вказаний у наданих даних"
+        ]
+      },
+      "latency_ms": 8,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": 7,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x01",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "78d96d6b-39e2-4d61-b95c-60a621d0cd90",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x02",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "0173587e-6606-4f38-9e07-ab062f60e24c",
+      "status": "passed",
+      "error_kind": "restricted_item",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "moderator_review_required",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x03",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "79f3f48f-b526-4b91-bb7e-cd23dcf65566",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    }
+  ]
+}

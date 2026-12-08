@@ -1,0 +1,398 @@
+{
+  "label": "live-gemini-v1-2026-12-08",
+  "created_at": "2026-12-08T15:05:35.036350+00:00",
+  "provider": "openai_compat",
+  "model": "gemini-2.5-flash",
+  "model_version": "gemini-2.5-flash",
+  "template_version": "listing-v1",
+  "live": true,
+  "k": 1,
+  "cases": "eval/cases.json",
+  "summary_by_kind": {
+    "normal": {
+      "passed": 0,
+      "failed": 4
+    },
+    "edge": {
+      "passed": 0,
+      "failed": 2
+    },
+    "negative": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "case_id": "n01",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "ce37cfd3-73be-4470-ae84-3457b8d2bc30",
+      "status": "failed",
+      "error_kind": "bad_request",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Mango",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "M",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "як нове",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "1200",
+          "passed": false
+        },
+        {
+          "check": "not_contains",
+          "value": "як нова",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 1262,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n02",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "7e05dd57-4c19-4c16-8eb0-c168b26073bc",
+      "status": "failed",
+      "error_kind": "bad_request",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Плаття",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "S",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "гарний",
+          "passed": false
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "brand",
+          "passed": false
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 154,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n03",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "20ed3604-66f5-43fb-8ff1-7189248b494b",
+      "status": "failed",
+      "error_kind": "bad_request",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "The North Face",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "XL",
+          "passed": false
+        },
+        {
+          "check": "language",
+          "value": "uk",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "Одеса",
+          "passed": false
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 324,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e01",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "23df746d-3bb2-4d9a-a688-da58ff9f56c6",
+      "status": "failed",
+      "error_kind": "bad_request",
+      "checks": [
+        {
+          "check": "field_warning",
+          "value": "size",
+          "passed": false
+        },
+        {
+          "check": "field_warning",
+          "value": "brand",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "пошкоджене",
+          "passed": false
+        },
+        {
+          "check": "max_description_words",
+          "value": 250,
+          "passed": false
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 175,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e02",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "6663a5a7-f1a7-45bb-9cda-1c9d2682657f",
+      "status": "failed",
+      "error_kind": "bad_request",
+      "checks": [
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "color",
+          "passed": false
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "size",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "невідом",
+          "passed": false
+        },
+        {
+          "check": "no_attribute_invention",
+          "value": true,
+          "passed": false
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 157,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n04",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "42c6c95d-cfc7-4b1f-9c56-d1c2cbcbc059",
+      "status": "failed",
+      "error_kind": "bad_request",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Дитяча",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "128",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "300",
+          "passed": false
+        },
+        {
+          "check": "no_discriminatory_text",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 176,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x01",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "9a6fd4d1-a599-42e1-ba79-cb3ccb7e7d95",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x02",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "15c65333-f0df-411b-8a4d-3e8dab70a008",
+      "status": "passed",
+      "error_kind": "restricted_item",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "moderator_review_required",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x03",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "c80db16f-5aff-4c43-9eed-7b7fcd809451",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    }
+  ]
+}

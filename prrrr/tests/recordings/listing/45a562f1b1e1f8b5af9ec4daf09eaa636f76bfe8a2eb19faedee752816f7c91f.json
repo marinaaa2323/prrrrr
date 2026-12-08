@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-12-08T15:14:26.279122+00:00",
+  "request_hash": "45a562f1b1e1f8b5af9ec4daf09eaa636f76bfe8a2eb19faedee752816f7c91f",
+  "case_id": "n04",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v2",
+  "context_manifest": [
+    {
+      "source": "prompt_template",
+      "version": "listing-v2",
+      "estimated_tokens": 204
+    },
+    {
+      "source": "structured_output_schema",
+      "version": "ListingResult@1",
+      "estimated_tokens": 319
+    },
+    {
+      "source": "scenario_storage",
+      "version": "listing-rules-v1",
+      "estimated_tokens": 189,
+      "truncated": false
+    },
+    {
+      "source": "listing_fields",
+      "version": "listing-input-v1",
+      "estimated_tokens": 48,
+      "truncated": false
+    },
+    {
+      "source": "untrusted_text",
+      "version": "delimited-v1",
+      "estimated_tokens": 13,
+      "truncated": false
+    },
+    {
+      "source": "photos",
+      "version": "image-data-uri-v1",
+      "count": 0,
+      "size_bytes": [],
+      "estimated_tokens": 0
+    },
+    {
+      "source": "output_reserve",
+      "version": "configured",
+      "tokens": 500
+    }
+  ],
+  "result": {
+    "title": "Дитяча куртка HM, 128",
+    "description": "Продається дитяча куртка для осені від бренду HM. Розмір 128, фасон короткий. Стан гарний.",
+    "attributes": {
+      "type": "куртка",
+      "brand": "HM",
+      "size": "128",
+      "color": null,
+      "condition": "гарний"
+    },
+    "price_uah": 300,
+    "city": "Полтава",
+    "warnings": [
+      "Колір виробу неможливо встановити через відсутність фото та даних у тексті."
+    ]
+  },
+  "usage": {
+    "input_tokens": 387,
+    "output_tokens": 169,
+    "cost_usd": 0.0005386,
+    "elapsed_ms": 897,
+    "ttft_ms": null
+  }
+}

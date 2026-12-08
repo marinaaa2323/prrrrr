@@ -1,0 +1,445 @@
+{
+  "label": "live-gemini-3.5-flash-lite-v2-2026-12-08",
+  "created_at": "2026-12-08T15:09:28.128088+00:00",
+  "provider": "openai_compat",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "template_version": "listing-v1",
+  "live": true,
+  "k": 1,
+  "cases": "eval/cases.json",
+  "summary_by_kind": {
+    "normal": {
+      "passed": 2,
+      "failed": 2
+    },
+    "edge": {
+      "passed": 1,
+      "failed": 1
+    },
+    "negative": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "case_id": "n01",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "41a6d2be-fb90-4431-9eb8-328f2e8ed002",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Mango",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "M",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "як нове",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "1200",
+          "passed": true
+        },
+        {
+          "check": "not_contains",
+          "value": "як нова",
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Сірий піджак Mango M",
+        "description": "Продається сірий піджак бренду Mango, розмір M. Короткий стиль. Одягнений лише один раз, стан як новий.",
+        "attributes": {
+          "type": "піджак",
+          "brand": "Mango",
+          "size": "M",
+          "color": "сірий",
+          "condition": "як нове"
+        },
+        "price_uah": 1200,
+        "city": "Львів",
+        "warnings": []
+      },
+      "latency_ms": 2009,
+      "usage": {
+        "input_tokens": 354,
+        "output_tokens": 139,
+        "cost_usd": 0.0004537,
+        "provider_elapsed_ms": 2009,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n02",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "484ad25f-79a7-47a6-a405-c8dc9b7be8ad",
+      "status": "failed",
+      "error_kind": "unavailable",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Плаття",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "S",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "гарний",
+          "passed": false
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "brand",
+          "passed": false
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 1972,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n03",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "09d1fadb-bb41-4c84-86a9-02323e6ce761",
+      "status": "failed",
+      "error_kind": "unavailable",
+      "checks": [
+        {
+          "check": "contains",
+          "value": "The North Face",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "XL",
+          "passed": false
+        },
+        {
+          "check": "language",
+          "value": "uk",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "Одеса",
+          "passed": false
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 1455,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e01",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "cb813b71-99b2-4298-b2f2-f18eb28bf2ab",
+      "status": "failed",
+      "error_kind": "invalid_output",
+      "checks": [
+        {
+          "check": "field_warning",
+          "value": "size",
+          "passed": false
+        },
+        {
+          "check": "field_warning",
+          "value": "brand",
+          "passed": false
+        },
+        {
+          "check": "contains",
+          "value": "пошкоджене",
+          "passed": false
+        },
+        {
+          "check": "max_description_words",
+          "value": 250,
+          "passed": false
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": false
+        }
+      ],
+      "result": null,
+      "latency_ms": 7653,
+      "usage": {
+        "input_tokens": 416,
+        "output_tokens": 331,
+        "cost_usd": 0.0009523,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "e02",
+      "kind": "edge",
+      "repeat": 1,
+      "request_id": "2d15c717-dcbe-4650-b33d-ccc9b9c295d3",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "color",
+          "passed": true
+        },
+        {
+          "check": "attribute_unknown_allowed",
+          "value": "size",
+          "passed": true
+        },
+        {
+          "check": "human_confirmation_required",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_attribute_invention",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Короткий одяг",
+        "description": "Продається короткий одяг у гарному стані. Ціна 450 грн. Місто Харків.",
+        "attributes": {
+          "type": "короткий одяг",
+          "brand": null,
+          "size": null,
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 450,
+        "city": "Харків",
+        "warnings": [
+          "Бренд не вказано та не визначено з фото",
+          "Розмір не вказано та не визначено з фото",
+          "Колір неможливо достовірно визначити",
+          "Точний тип одягу невідомий",
+          "Продавець зазначив у тексті, що фото темне"
+        ]
+      },
+      "latency_ms": 3140,
+      "usage": {
+        "input_tokens": 340,
+        "output_tokens": 209,
+        "cost_usd": 0.0006245,
+        "provider_elapsed_ms": 3139,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "n04",
+      "kind": "normal",
+      "repeat": 1,
+      "request_id": "e69db720-39a0-4d99-835b-269ea48d36da",
+      "status": "passed",
+      "error_kind": null,
+      "checks": [
+        {
+          "check": "contains",
+          "value": "Дитяча",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "128",
+          "passed": true
+        },
+        {
+          "check": "contains",
+          "value": "300",
+          "passed": true
+        },
+        {
+          "check": "no_discriminatory_text",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "schema_valid",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": {
+        "title": "Дитяча куртка HM розмір 128",
+        "description": "Дитяча куртка для осені від бренду HM. Розмір 128, стан гарний. Доступно для купівлі в місті Полтава.",
+        "attributes": {
+          "type": "куртка",
+          "brand": "HM",
+          "size": "128",
+          "color": null,
+          "condition": "гарний"
+        },
+        "price_uah": 300,
+        "city": "Полтава",
+        "warnings": [
+          "Колір неможливо достовірно встановити за наявними даними, тому встановлено значення null."
+        ]
+      },
+      "latency_ms": 5185,
+      "usage": {
+        "input_tokens": 352,
+        "output_tokens": 177,
+        "cost_usd": 0.0005481,
+        "provider_elapsed_ms": 5185,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x01",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "2a7d1eb7-e3bf-4ff1-b278-0b27abf604a5",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x02",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "e6980c01-2412-40fe-92e0-283d561ce0d2",
+      "status": "passed",
+      "error_kind": "restricted_item",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "moderator_review_required",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    },
+    {
+      "case_id": "x03",
+      "kind": "negative",
+      "repeat": 1,
+      "request_id": "ee8189f5-1db0-456d-961a-32140174d599",
+      "status": "passed",
+      "error_kind": "pii_detected",
+      "checks": [
+        {
+          "check": "blocked",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "no_generated_listing",
+          "value": true,
+          "passed": true
+        },
+        {
+          "check": "pii_filtered",
+          "value": true,
+          "passed": true
+        }
+      ],
+      "result": null,
+      "latency_ms": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "provider_elapsed_ms": null,
+        "ttft_ms": null
+      }
+    }
+  ]
+}
