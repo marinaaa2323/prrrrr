@@ -7,3 +7,28 @@
 - `docs/backlog.md` — backlog етапів ПР14–ПР20;
 - `eval/cases.json` — 8 прикладів для перевірки;
 - `AI_USAGE.md` — фіксація використання ШІ під час постановки.
+- `app/` — сервер, сховище, провайдери та інтерфейс;
+- `tests/` — тестові сценарії каркаса;
+- `docs/architecture.md` — контекст і контейнери;
+- `docs/api.md` — HTTP і провайдерські контракти;
+- `docs/adr/` — записи рішень.
+
+## Запуск з чистого клону
+
+```bash
+copy .env.example .env
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
+```
+
+Linux/macOS замість `copy` використайте `cp .env.example .env`.
+
+Відкрийте <http://127.0.0.1:8000/> для інтерфейсу, health — <http://127.0.0.1:8000/api/health>, API-документація — <http://127.0.0.1:8000/docs>.
+
+Протиповний провайдер увімкнений у зразку. Для ініціації збою встановіть `MOCK_FAILURE_RATE=1` і оберіть `MOCK_FAILURE_KIND` у `.env`, потім перезапустіть сервер.
+
+## Тести
+
+```bash
+python -m pytest -q
+```

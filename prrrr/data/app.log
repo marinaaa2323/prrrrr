@@ -1,0 +1,8 @@
+{"timestamp": "2026-12-08T14:20:26.134933+00:00", "request_id": "fe2cd6b7-bfd8-40f7-a2af-f3c83b22763c", "layer": "api", "operation": "POST /api/listings", "status": "started"}
+{"timestamp": "2026-12-08T14:20:26.135382+00:00", "request_id": "fe2cd6b7-bfd8-40f7-a2af-f3c83b22763c", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-08T14:20:26.256694+00:00", "request_id": "fe2cd6b7-bfd8-40f7-a2af-f3c83b22763c", "layer": "provider", "operation": "generate", "status": "completed", "provider": "mock"}
+{"timestamp": "2026-12-08T14:20:26.256978+00:00", "request_id": "fe2cd6b7-bfd8-40f7-a2af-f3c83b22763c", "layer": "service", "operation": "create_listing", "status": "completed"}
+{"timestamp": "2026-12-08T14:22:09.053571+00:00", "request_id": "c60c53a3-82c9-490d-bc58-8adc60c4cff7", "layer": "api", "operation": "POST /api/listings", "status": "started"}
+{"timestamp": "2026-12-08T14:22:09.054180+00:00", "request_id": "c60c53a3-82c9-490d-bc58-8adc60c4cff7", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-08T14:22:09.167884+00:00", "request_id": "c60c53a3-82c9-490d-bc58-8adc60c4cff7", "layer": "provider", "operation": "generate", "status": "completed", "provider": "mock"}
+{"timestamp": "2026-12-08T14:22:09.168203+00:00", "request_id": "c60c53a3-82c9-490d-bc58-8adc60c4cff7", "layer": "service", "operation": "create_listing", "status": "completed"}
