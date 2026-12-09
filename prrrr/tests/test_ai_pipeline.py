@@ -158,7 +158,8 @@ def test_code_preserves_seller_facts_and_warns_about_unsupported_values(tmp_path
 
 def test_structured_schema_forbids_missing_and_extra_fields():
     schema = ListingResult.model_json_schema()
-    assert set(schema["required"]) == set(schema["properties"])
+    core_fields = {"title", "description", "attributes", "price_uah", "city", "warnings"}
+    assert core_fields.issubset(set(schema["required"]))
     assert schema["additionalProperties"] is False
     with pytest.raises(ValidationError):
         ListingResult.model_validate({"title": "missing fields"})

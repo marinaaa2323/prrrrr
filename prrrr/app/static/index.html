@@ -11,167 +11,444 @@
     form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     label { display: grid; gap: .35rem; font-size: .92rem; font-weight: 600; }
     label.wide { grid-column: 1 / -1; }
-    label.consent { display: flex; align-items: flex-start; font-weight: 400; }
-    label.consent input { margin-top: .2rem; }
     input, select, textarea, button { font: inherit; padding: .7rem; border: 1px solid #d5d9df; border-radius: 8px; }
     textarea { min-height: 5rem; resize: vertical; }
     button { cursor: pointer; background: #2f6feb; color: white; border: 0; font-weight: 700; }
+    button.secondary { background: #eef2f7; color: #263248; }
+    button.danger { background: #fff; color: #a40000; border: 1px solid #a40000; }
     button:disabled { opacity: .6; cursor: wait; }
-    #status { min-height: 1.5rem; }
-    .error { color: #a40000; }
+    .wide { grid-column: 1 / -1; }
+    .field-error { color: #a40000; min-height: 1.1rem; font-size: .85rem; }
+    [aria-invalid="true"] { border-color: #a40000; }
+    #state { min-height: 2rem; padding: .75rem; border-radius: 8px; background: #f7f8fa; }
+    #state.running { background: #eef5ff; }
+    #state.error { background: #fff2f2; color: #7d0000; }
+    #state.success { background: #effaf2; color: #175b29; }
+    #stages { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; }
+    #stages li { border: 1px solid #d5d9df; border-radius: 999px; padding: .25rem .65rem; }
+    #stages li.current { border-color: #2f6feb; background: #eef5ff; }
     #result { margin-top: 1.5rem; border: 1px solid #e4e7ec; border-radius: 12px; padding: 1.25rem; }
     #result h2 { margin-top: 0; }
-    #description { line-height: 1.6; white-space: pre-wrap; }
-    #warnings { color: #885900; }
-    @media (max-width: 600px) { form { grid-template-columns: 1fr; } label.wide { grid-column: auto; } }
+    .origin, .checks, .missing, .sources { margin: .75rem 0; }
+    .missing { color: #885900; }
+    #request-id { font-family: monospace; font-size: .82rem; }
+    #edit-panel { display: grid; gap: .75rem; margin-top: 1rem; }
+    #edit-panel textarea { width: 100%; box-sizing: border-box; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+    @media (max-width: 600px) { form { grid-template-columns: 1fr; } label.wide, .wide { grid-column: auto; } }
   </style>
 </head>
 <body>
 <main>
   <h1>DressListing AI</h1>
-  <p>Додайте фото й підтверджені характеристики — помічник підготує чернетку оголошення.</p>
+  <p>Створіть оголошення з підтверджених фактів і фото. Результат не публікується автоматично.</p>
   <p id="provider-mode" role="status">Перевірка режиму роботи…</p>
-  <p id="photo-policy">Фото передаються обраному AI-провайдеру для аналізу, але не зберігаються застосунком. Завантажуйте лише фото, які маєте право передавати; уникайте облич, документів та адрес.</p>
-  <form id="listing-form">
-    <label class="wide">Фото одягу (1–4, JPEG/PNG/WebP)
-      <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+  <p id="empty-state"><strong>Що вміє система:</strong> формує назву, опис, атрибути та попередження. Приклад: Mango, розмір M, стан «як нове», ціна 1200 грн, місто Львів. Обмеження: 1–4 фото JPEG/PNG/WebP до 10 МБ кожне; дані перевіряються, невідомі поля позначаються.</p>
+
+  <form id="listing-form" novalidate>
+    <label class="wide" for="photos">Фото одягу (1–4)
+      <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="photos-error">
+      <span id="photos-error" class="field-error"></span>
     </label>
-    <label>Бренд <input name="brand" value="Mango"></label>
-    <label>Розмір <input name="size" value="M"></label>
-    <label>Стан
-      <select name="condition">
-        <option>нове</option><option selected>як нове</option><option>гарний</option><option>з носом</option><option>пошкоджене</option>
+    <label for="brand">Бренд
+      <input id="brand" name="brand" maxlength="60" aria-describedby="brand-error">
+      <span id="brand-error" class="field-error"></span>
+    </label>
+    <label for="size">Розмір
+      <input id="size" name="size" maxlength="20" aria-describedby="size-error">
+      <span id="size-error" class="field-error"></span>
+    </label>
+    <label for="condition">Стан
+      <select id="condition" name="condition" required aria-describedby="condition-error">
+        <option value="нове">нове</option><option value="як нове">як нове</option><option value="гарний">гарний</option><option value="з носом">з носом</option><option value="пошкоджене">пошкоджене</option>
+      </select>
+      <span id="condition-error" class="field-error"></span>
+    </label>
+    <label for="price_uah">Ціна, грн
+      <input id="price_uah" name="price_uah" type="number" min="1" max="999999" required aria-describedby="price_uah-error">
+      <span id="price_uah-error" class="field-error"></span>
+    </label>
+    <label for="city">Місто
+      <input id="city" name="city" minlength="1" maxlength="80" required aria-describedby="city-error">
+      <span id="city-error" class="field-error"></span>
+    </label>
+    <label for="style">Стиль
+      <select id="style" name="style">
+        <option value="короткий">короткий</option><option value="детальний">детальний</option><option value="святковий">святковий</option>
       </select>
     </label>
-    <label>Ціна, грн <input name="price_uah" type="number" min="1" max="999999" value="1200" required></label>
-    <label>Місто <input name="city" value="Львів" required></label>
-    <label>Стиль
-      <select name="style"><option>короткий</option><option>детальний</option><option>святковий</option></select>
+    <label class="wide" for="free_text">Описові подробиці
+      <textarea id="free_text" name="free_text" maxlength="500" aria-describedby="free_text-error"></textarea>
+      <span id="free_text-error" class="field-error"></span>
     </label>
-    <label class="wide">Описові подробиці <textarea name="free_text" maxlength="500">Сірий піджак, ношений один раз</textarea></label>
-    <label class="wide consent">
-      <input name="photo-consent" type="checkbox" required>
-      <span id="photo-consent-text">Я маю право передати ці фото вибраному AI-провайдеру.</span>
+    <label class="wide" for="photo-consent">
+      <input id="photo-consent" name="photo-consent" type="checkbox" required>
+      Я маю право передати ці фото вибраному провайдеру.
     </label>
-    <button class="wide" type="submit">Створити оголошення</button>
+    <div class="wide actions">
+      <button id="submit" type="submit">Створити оголошення</button>
+      <button id="cancel" class="danger" type="button" hidden>Скасувати очікування</button>
+    </div>
   </form>
-  <p id="status"></p>
-  <section id="result" hidden aria-live="polite">
-    <h2 id="title"></h2>
-    <p id="description"></p>
-    <p><strong id="price"></strong> · <span id="city"></span></p>
+
+  <div id="state" role="status" aria-live="polite" aria-busy="false">Готово до введення</div>
+  <ul id="stages" aria-label="Етапи виконання" hidden>
+    <li>Підготовка запиту</li><li>Передача провайдеру</li><li>Перевірка факту</li><li>Збереження</li>
+  </ul>
+
+  <section id="result" hidden>
+    <h2 id="result-title"></h2>
+    <p id="result-description"></p>
+    <p><strong id="result-price"></strong> · <span id="result-city"></span></p>
     <ul id="warnings"></ul>
-    <button id="copy" type="button">Скопіювати оголошення</button>
+    <p class="origin"><strong>Походження:</strong> <span id="origin"></span></p>
+    <p class="checks"><strong>Перевірки коду:</strong> <span id="checks"></span></p>
+    <p class="missing" id="missing" hidden></p>
+    <p class="sources"><strong>Джерела контексту:</strong> <span id="sources"></span></p>
+    <p><strong>ID запиту:</strong> <span id="request-id"></span></p>
+    <div class="actions">
+      <button id="copy" type="button" class="secondary">Скопіювати</button>
+      <button id="edit-toggle" type="button" class="secondary">Редагувати</button>
+      <button id="retry" type="button" class="secondary" hidden>Повторити як новий варіант</button>
+      <button id="confirm" type="button">Підтвердити й зберегти</button>
+    </div>
+    <div id="edit-panel" hidden>
+      <label for="edit-title">Назва<textarea id="edit-title"></textarea></label>
+      <label for="edit-description">Опис<textarea id="edit-description"></textarea></label>
+      <button id="save-edit" type="button">Зберегти правку сервером</button>
+    </div>
   </section>
 </main>
-  <script>
-    const form = document.querySelector("#listing-form");
-    const status = document.querySelector("#status");
-    const result = document.querySelector("#result");
-    const submit = form.querySelector('button[type="submit"]');
+<script>
+  const form = document.querySelector("#listing-form");
+  const state = document.querySelector("#state");
+  const stages = document.querySelector("#stages");
+  const submit = document.querySelector("#submit");
+  const cancelButton = document.querySelector("#cancel");
+  const resultSection = document.querySelector("#result");
+  let uiConfig = null;
+  let currentRequestId = null;
+  let activeController = null;
+  let stageTimer = null;
 
-    async function showProviderMode() {
-      const modeLabel = document.querySelector("#provider-mode");
-      try {
-        const response = await fetch("/api/health");
-        if (!response.ok) {
-          throw new Error("health check failed");
-        }
-        const health = await response.json();
-        if (health.mode === "mock") {
-          modeLabel.textContent = "Офлайн-демо: відповідь дає mock-провайдер, це не результат реальної AI-моделі.";
-          document.querySelector("#photo-policy").textContent =
-            "Фото не передаються зовнішньому AI-провайдеру й не зберігаються застосунком.";
-          document.querySelector("#photo-consent-text").textContent =
-            "Я маю право використовувати ці фото для офлайн-демонстрації.";
-        } else if (health.mode === "recorded") {
-          modeLabel.textContent = "Демо із записаними відповідями: новий виклик реальної AI-моделі не виконується.";
-          document.querySelector("#photo-policy").textContent =
-            "Записані відповіді містять лише синтетичні приклади; завантажені фото не передаються провайдеру.";
-          document.querySelector("#photo-consent-text").textContent =
-            "Я маю право використовувати ці фото для демонстрації.";
-        } else {
-          modeLabel.textContent = `Реальна AI-модель: ${health.model}. Запити залежать від доступності та квоти провайдера.`;
-        }
-      } catch {
-        modeLabel.textContent = "Не вдалося перевірити режим. Перевірте з’єднання із застосунком.";
-      }
-    }
+  function setState(text, kind = "") {
+    state.textContent = text;
+    state.className = kind;
+  }
 
-    showProviderMode();
+  function setFieldError(name, message = "") {
+    const input = form.elements.namedItem(name);
+    const error = document.querySelector(`#${name}-error`);
+    if (input) input.setAttribute("aria-invalid", message ? "true" : "false");
+    if (error) error.textContent = message;
+  }
 
-    function readDataUri(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({data_uri: reader.result});
-        reader.onerror = () => reject(new Error("Не вдалося прочитати фото"));
-        reader.readAsDataURL(file);
+  function clearFieldErrors() {
+    ["brand","size","condition","price_uah","city","free_text","photos"].forEach(name => setFieldError(name));
+  }
+
+  async function showProviderMode() {
+    const [configResponse, healthResponse] = await Promise.all([fetch("/api/ui-config"), fetch("/api/health")]);
+    if (!configResponse.ok || !healthResponse.ok) throw new Error("Не вдалося завантажити налаштування");
+    uiConfig = await configResponse.json();
+    const health = await healthResponse.json();
+    const limits = uiConfig.limits;
+    document.querySelector("#brand").maxLength = limits.brand.maxLength;
+    document.querySelector("#size").maxLength = limits.size.maxLength;
+    document.querySelector("#city").minLength = limits.city.minLength;
+    document.querySelector("#city").maxLength = limits.city.maxLength;
+    document.querySelector("#free_text").maxLength = limits.free_text.maxLength;
+    document.querySelector("#price_uah").min = limits.price_uah.min;
+    document.querySelector("#price_uah").max = limits.price_uah.max;
+    document.querySelector("#photos").accept = limits.photo.mimeTypes.join(",");
+    document.querySelector("#provider-mode").textContent =
+      health.mode === "mock" ? `Офлайн-демо: mock-провайдер ${health.model}; зовнішній провайдер не викликається.`
+      : health.mode === "recorded" ? `Демо із записаними відповідіми: провайдер ${health.provider}, мережа не викликається.`
+      : `Реальна AI-модель: ${health.model}. Результат потребує перевірки людиною.`;
+  }
+
+  function saveFormDraft() {
+    const draft = {};
+    ["brand","size","condition","price_uah","city","style","free_text"].forEach(name => draft[name] = form.elements[name].value);
+    sessionStorage.setItem("listing-draft", JSON.stringify(draft));
+  }
+
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem("listing-draft") || "{}");
+      Object.entries(draft).forEach(([name, value]) => {
+        if (form.elements[name]) form.elements[name].value = value;
       });
+    } catch {}
+  }
+
+  function validateFiles(files) {
+    if (!uiConfig) return "Налаштування ще завантажуються";
+    if (files.length < 1 || files.length > 4) return "Додайте від 1 до 4 фото.";
+    if (files.some(file => file.size < 1 || file.size > uiConfig.limits.photo.maxBytes)) return "Кожне фото має бути не порожнім і не більше 10 МБ.";
+    if (files.some(file => !uiConfig.limits.photo.mimeTypes.includes(file.type))) return "Дозволені лише JPEG, PNG або WebP.";
+    return "";
+  }
+
+  function readDataUri(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({data_uri: reader.result});
+      reader.onerror = () => reject(new Error("Не вдалося прочитати фото"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setBusy(busy) {
+    submit.disabled = busy;
+    state.setAttribute("aria-busy", busy ? "true" : "false");
+    cancelButton.hidden = !busy;
+  }
+
+  function startStages() {
+    const items = [...stages.children];
+    let elapsed = 0;
+    let index = 0;
+    stages.hidden = false;
+    items.forEach((item, i) => item.classList.toggle("current", i === 0));
+    stageTimer = setInterval(() => {
+      elapsed += 1;
+      index = elapsed >= 30 ? 3 : elapsed >= 10 ? 2 : elapsed >= 2 ? 1 : 0;
+      items.forEach((item, i) => item.classList.toggle("current", i === index));
+      setState(`Виконання · етап ${index + 1} з ${items.length}. Минуло ${elapsed} с.`, "running");
+    }, 1000);
+  }
+
+  function stopStages() {
+    if (stageTimer) clearInterval(stageTimer);
+    stageTimer = null;
+  }
+
+  async function parseError(response) {
+    try { return await response.json(); } catch { return null; }
+  }
+
+  function showApiError(response, data, fallbackConnection = false) {
+    stopStages();
+    stages.hidden = true;
+    setBusy(false);
+    if (fallbackConnection) {
+      setState("Зʼєднання втрачено. Перевірте мережу та натисніть «Повторити», якщо запит не завершився.", "error");
+      return;
     }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      status.className = "";
-      status.textContent = "Надсилання...";
-      result.hidden = true;
-      submit.disabled = true;
-      const formData = new FormData(form);
-      try {
-        const files = [...formData.getAll("photos")].filter(file => file.size > 0);
-        if (files.length < 1 || files.length > 4) {
-          throw new Error("Додайте від 1 до 4 фото.");
-        }
-        if (files.some(file => file.size > 10 * 1024 * 1024)) {
-          throw new Error("Розмір кожного фото має бути до 10 МБ.");
-        }
-        const photos = await Promise.all(files.map(readDataUri));
-        const body = {
-          photo_count: photos.length,
-          photos,
-          brand: formData.get("brand"),
-          size: formData.get("size"),
-          condition: formData.get("condition"),
-          price_uah: Number(formData.get("price_uah")),
-          city: formData.get("city"),
-          style: formData.get("style"),
-          free_text: formData.get("free_text")
-        };
-        const response = await fetch("/api/listings", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify(body)
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          status.className = "error";
-          status.textContent = `Помилка ${response.status}: ${data.error.kind} — ${data.error.message} (ID: ${data.error.request_id})`;
-        } else {
-          status.textContent = "Готово";
-          document.querySelector("#title").textContent = data.title;
-          document.querySelector("#description").textContent = data.description;
-          document.querySelector("#price").textContent = `${data.price_uah.toLocaleString("uk-UA")} грн`;
-          document.querySelector("#city").textContent = data.city;
-          const warnings = document.querySelector("#warnings");
-          warnings.replaceChildren(...data.warnings.map(text => {
-            const item = document.createElement("li");
-            item.textContent = text;
-            return item;
-          }));
-          result.hidden = false;
-        }
-      } catch (error) {
-        status.className = "error";
-        status.textContent = error.message || "Не вдалося надіслати запит";
-      } finally {
-        submit.disabled = false;
+    const error = data?.error;
+    if (!error) {
+      setState("Сталася невідома помилка застосунку. Спробуйте пізніше.", "error");
+      return;
+    }
+    const messages = {
+      timeout: "Провайдер не відповів вчасно.",
+      rate_limit: "Досягнуто ліміт провайдера.",
+      budget: "Денний бюджет вичерпано.",
+      provider_unavailable: "Провайдер тимчасово недоступний.",
+      unavailable: "Сервіс тимчасово недоступний.",
+      invalid_output: "Результат не пройшов перевірку.",
+      invalid_json: "Провайдер повернув некоректну структуру.",
+      pii_detected: "У тексті знайдені персональні дані.",
+      restricted_item: "Цю категорію не можна обробити.",
+      context_budget: "Фото або текст перевищують бюджет контексту.",
+      not_found: "Запис із таким ID не знайдено.",
+      conflict: "Конфлікт стану.",
+      validation_error: "Перевірте виділені поля."
+    };
+    const nextSteps = {
+      timeout: "Повторити запит пізніше.",
+      rate_limit: "Зачекайте на скид ліміту або зменште частоту.",
+      budget: "Змінити .env або дозвіл бюджету.",
+      provider_unavailable: "Повторити пізніше.",
+      unavailable: "Перевірити зʼєднання або увімкнути mock-провайдер.",
+      invalid_output: "Перевірити дані й спробувати ще раз.",
+      pii_detected: "Видаліть телефон, адресу або URL.",
+      restricted_item: "Змініть категорію товару.",
+      context_budget: "Скоротіть текст або кількість фото.",
+      conflict: "Не змінюйте перевірені ціну та місто.",
+      validation_error: "Виправте поля нижче."
+    };
+    setState(`${messages[error.kind] || "Сталася контрольована помилка"} ${error.message || ""} Наступний крок: ${nextSteps[error.kind] || "Спробуйте пізніше."}`, "error");
+    currentRequestId = error.request_id;
+    document.querySelector("#request-id").textContent = error.request_id || "";
+    const retry = document.querySelector("#retry");
+    retry.hidden = !error.retryable;
+    if (error.retryable) {
+      retry.textContent = "Повторити запит";
+      retry.dataset.retryAction = "submit";
+      const retryAfter = response?.headers?.get("Retry-After");
+      if (retryAfter) {
+        let seconds = Number.parseInt(retryAfter, 10);
+        retry.disabled = true;
+        const countdown = setInterval(() => {
+          retry.textContent = `Повтор через ${Math.max(0, seconds)} с`;
+          seconds -= 1;
+          if (seconds < 0) {
+            clearInterval(countdown);
+            retry.textContent = "Повторити запит";
+            retry.disabled = false;
+          }
+        }, 1000);
       }
-    });
+    }
+  }
 
-    document.querySelector("#copy").addEventListener("click", async () => {
-      const text = `${document.querySelector("#title").textContent}\n${document.querySelector("#description").textContent}\n${document.querySelector("#price").textContent} · ${document.querySelector("#city").textContent}`;
-      await navigator.clipboard.writeText(text);
-      status.textContent = "Оголошення скопійовано";
-    });
-  </script>
+  form.addEventListener("input", saveFormDraft);
+  form.addEventListener("change", saveFormDraft);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearFieldErrors();
+    saveFormDraft();
+    const fileError = validateFiles([...document.querySelector("#photos").files]);
+    setFieldError("photos", fileError);
+    if (fileError) { setState(fileError, "error"); return; }
+    if (!form.reportValidity()) return;
+
+    const photos = await Promise.all([...document.querySelector("#photos").files].map(readDataUri));
+    const body = {
+      photo_count: photos.length,
+      photos,
+      brand: form.elements.brand.value,
+      size: form.elements.size.value,
+      condition: form.elements.condition.value,
+      price_uah: Number(form.elements.price_uah.value),
+      city: form.elements.city.value,
+      style: form.elements.style.value,
+      free_text: form.elements.free_text.value
+    };
+    const key = crypto.randomUUID();
+    sessionStorage.setItem("listing-request-key", key);
+    activeController = new AbortController();
+    setBusy(true);
+    resultSection.hidden = true;
+    setState("Виконання · етап 1 з 4: підготовка запиту.", "running");
+    startStages();
+    try {
+      const response = await fetch("/api/listings", {
+        method: "POST",
+        headers: {"Content-Type":"application/json","Idempotency-Key":key},
+        body: JSON.stringify(body),
+        signal: activeController.signal
+      });
+      const requestId = response.headers.get("X-Request-ID");
+      if (requestId) sessionStorage.setItem("listing-request-id", requestId);
+      if (!response.ok) {
+        const data = await parseError(response);
+        if (data?.fields) Object.entries(data.fields).forEach(([field, messages]) => setFieldError(field, messages.join(" ")));
+        showApiError(response, data);
+        return;
+      }
+      const data = await response.json();
+      stopStages();
+      stages.hidden = true;
+      setBusy(false);
+      currentRequestId = requestId;
+      renderResult(data);
+    } catch (error) {
+      if (error.name === "AbortError") {
+        stopStages();
+        setBusy(false);
+        stages.hidden = true;
+        setState("Очікування скасовано в браузері. Запит з тим самим ID можна перевірити повторним завантаженням сторінки.", "error");
+        return;
+      }
+      showApiError(null, null, true);
+    }
+  });
+
+  cancelButton.addEventListener("click", () => {
+    if (activeController) activeController.abort();
+  });
+
+  function renderResult(data) {
+    document.querySelector("#result-title").textContent = data.title;
+    document.querySelector("#result-description").textContent = data.description;
+    document.querySelector("#result-price").textContent = `${Number(data.price_uah).toLocaleString("uk-UA")} грн`;
+    document.querySelector("#result-city").textContent = data.city;
+    document.querySelector("#warnings").replaceChildren(...(data.warnings || []).map(text => {
+      const item = document.createElement("li"); item.textContent = text; return item;
+    }));
+    document.querySelector("#origin").textContent =
+      `${data.provider_kind === "mock" ? "Підставний mock-провайдер" : data.provider_kind === "recorded" ? "Записаний провайдер" : data.provider_kind === "fallback" ? "Запасний варіант" : "Основна модель"}${data.model ? `: ${data.model}` : ""}`;
+    document.querySelector("#checks").textContent = (data.checks || []).join(", ") || "Перевірки не повернуті провайдером";
+    const missing = data.missing || [];
+    const missingNode = document.querySelector("#missing");
+    missingNode.hidden = missing.length === 0;
+    missingNode.textContent = missing.length ? `Даних не вистачає: ${missing.join("; ")}` : "";
+    document.querySelector("#sources").textContent = (data.sources || []).join(", ") || "Джерела не потрібні";
+    document.querySelector("#request-id").textContent = currentRequestId || "unknown";
+    document.querySelector("#retry").hidden = true;
+    resultSection.hidden = false;
+    setState("Результат перевірено й збережено. Підтвердьте перед копіюванням або публікацією.", "success");
+  }
+
+  document.querySelector("#copy").addEventListener("click", async () => {
+    const text = `${document.querySelector("#result-title").textContent}\n${document.querySelector("#result-description").textContent}\n${document.querySelector("#result-price").textContent} · ${document.querySelector("#result-city").textContent}`;
+    await navigator.clipboard.writeText(text);
+    setState("Оголошення скопійовано.", "success");
+  });
+
+  document.querySelector("#edit-toggle").addEventListener("click", () => {
+    const panel = document.querySelector("#edit-panel");
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      document.querySelector("#edit-title").value = document.querySelector("#result-title").textContent;
+      document.querySelector("#edit-description").value = document.querySelector("#result-description").textContent;
+    }
+  });
+
+  document.querySelector("#save-edit").addEventListener("click", async () => {
+    if (!currentRequestId) return;
+    const body = {
+      title: document.querySelector("#edit-title").value,
+      description: document.querySelector("#edit-description").value
+    };
+    try {
+      const response = await fetch(`/api/listings/${encodeURIComponent(currentRequestId)}`, {
+        method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
+      });
+      const data = await parseError(response);
+      if (!response.ok) { showApiError(response, data); return; }
+      renderResult(data.result);
+      setState("Правку збережено як нову версію. Оригінал збережено на сервері.", "success");
+    } catch {
+      showApiError(null, null, true);
+    }
+  });
+
+  document.querySelector("#confirm").addEventListener("click", async () => {
+    if (!currentRequestId) return;
+    try {
+      const response = await fetch(`/api/listings/${encodeURIComponent(currentRequestId)}/confirm`, {method:"POST"});
+      if (!response.ok) { showApiError(response, await parseError(response)); return; }
+      await response.json();
+      setState("Дію підтверджено. Повторне підтвердження поверне той самий збережений результат.", "success");
+    } catch {
+      showApiError(null, null, true);
+    }
+  });
+
+  document.querySelector("#retry").addEventListener("click", () => form.requestSubmit());
+
+  async function restoreRunningTask() {
+    const requestId = sessionStorage.getItem("listing-request-id");
+    if (!requestId) return;
+    currentRequestId = requestId;
+    try {
+      const response = await fetch(`/api/listings/${encodeURIComponent(requestId)}`);
+      if (!response.ok) return;
+      const record = await response.json();
+      if (record.status === "completed" && record.result) renderResult(record.result);
+      else if (record.status === "failed") setState("Попередній запит завершився помилкою.", "error");
+    } catch {
+      setState("Не вдалося відновити попередній запит через збій зʼєднання.", "error");
+    }
+  }
+
+  restoreDraft();
+  showProviderMode().then(restoreRunningTask).catch(() => setState("Не вдалося завантажити межі введення з сервера.", "error"));
+</script>
 </body>
 </html>

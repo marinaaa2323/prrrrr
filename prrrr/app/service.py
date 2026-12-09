@@ -107,6 +107,26 @@ class ListingService:
                     total_input_tokens += provider_response.usage.input_tokens
                     total_output_tokens += provider_response.usage.output_tokens
                     result = self._complete_known_fields(listing, provider_response.result)
+                    provider_kind = (
+                        "mock" if provider_response.provider == "mock"
+                        else "recorded" if provider_response.provider == "recorded"
+                        else "main"
+                    )
+                    unknown_attributes = [
+                        field
+                        for field in ("type", "brand", "size", "color", "condition")
+                        if getattr(result.attributes, field) is None
+                    ]
+                    missing = [f"attributes.{field}" for field in unknown_attributes]
+                    if missing:
+                        missing.insert(0, "Підтвердіть відсутні атрибути перед публікацією")
+                    result = result.model_copy(update={
+                        "provider_kind": provider_kind,
+                        "model": provider_response.model,
+                        "checks": ["price_city_match", "pii_filter", "schema_validation", "content_checks"],
+                        "missing": missing,
+                        "sources": [item["source"] for item in request.context_manifest],
+                    })
                     self._validate_content(listing, result)
                 except ProviderError as error:
                     if error.usage:
@@ -271,6 +291,7 @@ class ListingService:
                 input=safe_input,
                 status="completed",
                 result=result,
+                original_result=result,
             )
         )
 

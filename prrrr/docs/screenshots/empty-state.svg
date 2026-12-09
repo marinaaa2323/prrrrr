@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#f5f6f8"/>
+  <rect x="70" y="35" width="820" height="470" rx="16" fill="#fff" stroke="#dfe3e8"/>
+  <text x="110" y="90" font-family="Segoe UI,Arial" font-size="28" fill="#202124">DressListing AI</text>
+  <rect x="110" y="115" width="740" height="58" rx="8" fill="#eef5ff"/>
+  <text x="125" y="140" font-family="Segoe UI,Arial" font-size="16" fill="#263248">Офлайн-демо: mock-провайдер</text>
+  <text x="125" y="162" font-family="Segoe UI,Arial" font-size="14" fill="#263248">Приклад: Mango · M · як нове · 1200 грн · Львів</text>
+  <rect x="110" y="205" width="350" height="42" rx="8" fill="#fff" stroke="#d5d9df"/>
+  <rect x="480" y="205" width="370" height="42" rx="8" fill="#fff" stroke="#d5d9df"/>
+  <text x="125" y="231" font-family="Segoe UI,Arial" font-size="14" fill="#6b7280">Фото одягу (1–4)</text>
+  <text x="495" y="231" font-family="Segoe UI,Arial" font-size="14" fill="#6b7280">Ціна, грн</text>
+  <rect x="110" y="270" width="740" height="90" rx="8" fill="#fff" stroke="#d5d9df"/>
+  <text x="125" y="300" font-family="Segoe UI,Arial" font-size="14" fill="#6b7280">Описові подробиці</text>
+  <rect x="110" y="385" width="240" height="48" rx="8" fill="#2f6feb"/>
+  <text x="145" y="415" font-family="Segoe UI,Arial" font-size="16" fill="#fff">Створити оголошення</text>
+</svg>

@@ -1,7 +1,7 @@
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -11,8 +11,10 @@ from app.models import (
     ErrorEnvelope,
     HealthResponse,
     ListingInput,
+    ListingEdit,
     ListingResult,
     ProviderError,
+    StoredRequest,
     new_request_id,
 )
 from app.providers.mock import MockProvider
@@ -99,6 +101,7 @@ def create_app(settings=None, storage_override=None, provider_override=None):
     app.state.provider = provider
     app.state.service = service
     app.state.telemetry = telemetry
+    idempotency: dict[str, str] = {}
 
     def status_for(error_kind: str) -> int:
         return {
@@ -135,15 +138,23 @@ def create_app(settings=None, storage_override=None, provider_override=None):
                 "request_id": request_id,
             }
         )
+        headers = {"X-Request-ID": request_id}
+        if error.kind in {"rate_limit", "budget"}:
+            headers["Retry-After"] = "60"
         return JSONResponse(
             status_code=status_for(error.kind),
             content=envelope.model_dump(),
-            headers={"X-Request-ID": request_id},
+            headers=headers,
         )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, error: RequestValidationError):
         request_id = getattr(request.state, "request_id", new_request_id())
+        fields = {}
+        for issue in error.errors():
+            loc = issue.get("loc", ())
+            field = str(loc[-1]) if loc else "request"
+            fields.setdefault(field, []).append(issue.get("msg", "Некоректне значення"))
         envelope = ErrorEnvelope(
             error={
                 "kind": "validation_error",
@@ -152,9 +163,11 @@ def create_app(settings=None, storage_override=None, provider_override=None):
                 "request_id": request_id,
             }
         )
+        body = envelope.model_dump()
+        body["fields"] = fields
         return JSONResponse(
             status_code=422,
-            content=envelope.model_dump(),
+            content=body,
             headers={"X-Request-ID": request_id},
         )
 
@@ -186,9 +199,42 @@ def create_app(settings=None, storage_override=None, provider_override=None):
             uptime_s=int(time.monotonic() - started_at),
         )
 
+    @app.get("/api/ui-config")
+    async def ui_config():
+        schema = ListingInput.model_json_schema()
+        properties = schema["properties"]
+        return {
+            "limits": {
+                "photo_count": {"min": 1, "max": 4},
+                "brand": {"maxLength": properties["brand"]["maxLength"]},
+                "size": {"maxLength": properties["size"]["maxLength"]},
+                "city": {
+                    "minLength": properties["city"]["minLength"],
+                    "maxLength": properties["city"]["maxLength"],
+                },
+                "free_text": {"maxLength": properties["free_text"]["maxLength"]},
+                "price_uah": {
+                    "min": properties["price_uah"]["exclusiveMinimum"],
+                    "max": properties["price_uah"]["maximum"],
+                },
+                "photo": {"mimeTypes": ["image/jpeg", "image/png", "image/webp"], "maxBytes": 10 * 1024 * 1024},
+            },
+            "condition": properties["condition"]["enum"],
+            "style": properties["style"]["enum"],
+        }
+
     @app.post("/api/listings", response_model=ListingResult)
-    async def create_listing(listing: ListingInput, response: Response):
-        request_id = new_request_id()
+    async def create_listing(
+        listing: ListingInput,
+        response: Response,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ):
+        request_id = idempotency_key or new_request_id()
+        if idempotency_key:
+            existing = storage.get(request_id)
+            if existing and existing.status == "completed" and existing.result:
+                response.headers["X-Request-ID"] = request_id
+                return existing.result
         response.headers["X-Request-ID"] = request_id
         telemetry.emit(request_id, "api", "POST /api/listings", "started")
         try:
@@ -204,11 +250,69 @@ def create_app(settings=None, storage_override=None, provider_override=None):
                 }
             )
             telemetry.emit(request_id, "api", "POST /api/listings", "failed", error_kind=error.kind)
+            headers = {"X-Request-ID": request_id}
+            if error.kind in {"rate_limit", "budget"}:
+                headers["Retry-After"] = "60"
+            body = envelope.model_dump()
+            if error.kind in {"pii_detected", "restricted_item"}:
+                body["fields"] = {"free_text": [error.message]}
             return JSONResponse(
                 status_code=status_for(error.kind),
-                content=envelope.model_dump(),
-                headers={"X-Request-ID": request_id},
+                content=body,
+                headers=headers,
             )
+
+    @app.patch("/api/listings/{request_id}", response_model=StoredRequest)
+    async def edit_listing(request_id: str, edit: ListingEdit):
+        record = storage.get(request_id)
+        if record is None or record.status != "completed" or record.result is None:
+            envelope = ErrorEnvelope(error={
+                "kind": "not_found",
+                "message": "Запис для редагування не знайдено",
+                "retryable": False,
+                "request_id": request_id,
+            })
+            return JSONResponse(status_code=404, content=envelope.model_dump())
+
+        updates = edit.model_dump(exclude_unset=True)
+        corrected = record.result.model_copy(update=updates)
+        if (
+            corrected.price_uah != record.input.price_uah
+            or corrected.city != record.input.city
+        ):
+            envelope = ErrorEnvelope(error={
+                "kind": "conflict",
+                "message": "Ціна та місто мають збігатися з перевіреними даними форми",
+                "retryable": False,
+                "request_id": request_id,
+            })
+            return JSONResponse(status_code=409, content=envelope.model_dump())
+
+        original = record.original_result or record.result
+        updated = record.model_copy(update={
+            "result": corrected,
+            "original_result": original,
+            "edited": True,
+        })
+        storage.save(updated)
+        return updated
+
+    @app.post("/api/listings/{request_id}/confirm")
+    async def confirm_listing(request_id: str):
+        record = storage.get(request_id)
+        if record is None or record.status != "completed" or record.result is None:
+            envelope = ErrorEnvelope(error={
+                "kind": "not_found",
+                "message": "Запис для підтвердження не знайдено",
+                "retryable": False,
+                "request_id": request_id,
+            })
+            return JSONResponse(status_code=404, content=envelope.model_dump())
+        if record.confirmed:
+            return {"request_id": request_id, "status": "confirmed", "result": record.result, "idempotent": True}
+        updated = record.model_copy(update={"confirmed": True})
+        storage.save(updated)
+        return {"request_id": request_id, "status": "confirmed", "result": updated.result, "idempotent": False}
 
     @app.get("/api/listings/{request_id}")
     async def get_listing(request_id: str):

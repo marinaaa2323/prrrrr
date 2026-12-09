@@ -80,6 +80,20 @@ class ListingResult(StrictModel):
     price_uah: int = Field(gt=0, le=999999)
     city: str = Field(min_length=1, max_length=80)
     warnings: list[str] = Field(max_length=10)
+    provider_kind: Literal["main", "fallback", "cache", "mock", "recorded"] = "main"
+    model: str | None = Field(default=None, max_length=120)
+    checks: list[str] = Field(default_factory=list, max_length=20)
+    missing: list[str] = Field(default_factory=list, max_length=20)
+    sources: list[str] = Field(default_factory=list, max_length=20)
+
+
+class ListingEdit(StrictModel):
+    title: str | None = Field(default=None, min_length=1, max_length=90)
+    description: str | None = Field(default=None, min_length=20, max_length=250)
+    attributes: ListingAttributes | None = None
+    price_uah: int | None = Field(default=None, gt=0, le=999999)
+    city: str | None = Field(default=None, min_length=1, max_length=80)
+    warnings: list[str] | None = Field(default=None, max_length=10)
 
 
 class ProviderRequest(StrictModel):
@@ -114,6 +128,9 @@ class StoredRequest(StrictModel):
     input: ListingInput
     status: Literal["completed", "failed"]
     result: ListingResult | None = None
+    original_result: ListingResult | None = None
+    edited: bool = False
+    confirmed: bool = False
     error_kind: str | None = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 

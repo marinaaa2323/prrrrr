@@ -52,7 +52,7 @@ def test_browser_interface_collects_photos_and_displays_listing(client):
     assert 'name="photos"' in response.text
     assert 'id="provider-mode"' in response.text
     assert "showProviderMode" in response.text
-    assert "Скопіювати оголошення" in response.text
+    assert "Скопіювати" in response.text
 
 
 def test_api_accepts_photo_data_uri(client):
@@ -194,3 +194,44 @@ def test_invalid_mock_output_is_controlled_after_single_retry(settings):
     assert response.status_code == 502
     assert response.json()["error"]["kind"] == "invalid_output"
     assert "raw" not in response.text.casefold()
+
+
+def test_full_api_variant_edit_confirm_and_reload(client):
+    key = "11111111-1111-1111-1111-111111111111"
+    created = client.post("/api/listings", json=VALID_INPUT, headers={"Idempotency-Key": key})
+    assert created.status_code == 200
+    request_id = created.headers["X-Request-ID"]
+
+    repeated = client.post("/api/listings", json=VALID_INPUT, headers={"Idempotency-Key": key})
+    assert repeated.status_code == 200
+    assert repeated.headers["X-Request-ID"] == request_id
+
+    reloaded = client.get(f"/api/listings/{request_id}")
+    assert reloaded.status_code == 200
+    assert reloaded.json()["status"] == "completed"
+    assert reloaded.json()["result"]["provider_kind"] == "mock"
+
+    edited = client.patch(
+        f"/api/listings/{request_id}",
+        json={"title": "Куртка Mango — перевірена правкою", "description": "Перевірений опис оголошення Mango для продажу куртки."},
+    )
+    assert edited.status_code == 200
+    assert edited.json()["edited"] is True
+    assert edited.json()["original_result"] != edited.json()["result"]
+
+    confirmed = client.post(f"/api/listings/{request_id}/confirm")
+    repeated_confirm = client.post(f"/api/listings/{request_id}/confirm")
+    assert confirmed.json()["status"] == "confirmed"
+    assert repeated_confirm.json()["idempotent"] is True
+
+
+def test_full_api_failure_format_and_ui_config(client):
+    config = client.get("/api/ui-config")
+    assert config.status_code == 200
+    assert config.json()["limits"]["brand"]["maxLength"] == 60
+    assert config.json()["limits"]["photo"]["maxBytes"] == 10 * 1024 * 1024
+
+    invalid = client.post("/api/listings", json={**VALID_INPUT, "city": "", "price_uah": 0})
+    assert invalid.status_code == 422
+    assert invalid.json()["error"]["kind"] == "validation_error"
+    assert "city" in invalid.json()["fields"] or "price_uah" in invalid.json()["fields"]

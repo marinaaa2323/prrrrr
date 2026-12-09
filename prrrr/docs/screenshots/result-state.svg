@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#f5f6f8"/>
+  <rect x="70" y="35" width="820" height="470" rx="16" fill="#fff" stroke="#dfe3e8"/>
+  <text x="110" y="82" font-family="Segoe UI,Arial" font-size="25" fill="#202124">Куртка Mango, розмір M</text>
+  <text x="110" y="118" font-family="Segoe UI,Arial" font-size="16" fill="#202124">Куртка Mango, розмір M. Стан — як нове. Ціна — 1200 грн. Місто — Львів.</text>
+  <text x="110" y="150" font-family="Segoe UI,Arial" font-size="16" fill="#202124">1 200 грн · Львів</text>
+  <rect x="110" y="175" width="740" height="75" rx="8" fill="#effaf2"/>
+  <text x="125" y="202" font-family="Segoe UI,Arial" font-size="15" fill="#175b29">Походження: Підставний mock-провайдер: mock-listing-v1</text>
+  <text x="125" y="225" font-family="Segoe UI,Arial" font-size="15" fill="#175b29">Перевірки: schema, PII, ціна/місто, факти</text>
+  <text x="110" y="278" font-family="Segoe UI,Arial" font-size="15" fill="#885900">Даних не вистачає: attributes.color</text>
+  <text x="110" y="310" font-family="Segoe UI,Arial" font-size="15" fill="#202124">Джерела контексту: prompt_template, listing_fields, untrusted_text, photos</text>
+  <text x="110" y="340" font-family="Segoe UI,Arial" font-size="13" fill="#6b7280">ID запиту: 11111111-1111-1111-1111-111111111111</text>
+  <rect x="110" y="370" width="150" height="46" rx="8" fill="#eef2f7"/>
+  <text x="155" y="399" font-family="Segoe UI,Arial" font-size="15" fill="#263248">Скопіювати</text>
+  <rect x="275" y="370" width="150" height="46" rx="8" fill="#eef2f7"/>
+  <text x="325" y="399" font-family="Segoe UI,Arial" font-size="15" fill="#263248">Редагувати</text>
+  <rect x="440" y="370" width="220" height="46" rx="8" fill="#2f6feb"/>
+  <text x="478" y="399" font-family="Segoe UI,Arial" font-size="15" fill="#fff">Підтвердити й зберегти</text>
+</svg>

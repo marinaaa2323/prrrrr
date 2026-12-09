@@ -25,10 +25,27 @@ class SQLiteStorage:
                     status TEXT NOT NULL,
                     result_json TEXT,
                     error_kind TEXT,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    original_result_json TEXT,
+                    edited INTEGER NOT NULL DEFAULT 0,
+                    confirmed INTEGER NOT NULL DEFAULT 0
                 )
                 """
             )
+            existing = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(requests)").fetchall()
+            }
+            for column, definition in {
+                "original_result_json": "TEXT",
+                "edited": "INTEGER NOT NULL DEFAULT 0",
+                "confirmed": "INTEGER NOT NULL DEFAULT 0",
+            }.items():
+                if column not in existing:
+                    safe_definition = "INTEGER NOT NULL DEFAULT 0" if column in {"edited", "confirmed"} else definition
+                    connection.execute(
+                        f"ALTER TABLE requests ADD COLUMN {column} {safe_definition}"
+                    )
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS scenario_context (
@@ -69,8 +86,9 @@ class SQLiteStorage:
             connection.execute(
                 """
                 INSERT OR REPLACE INTO requests
-                (request_id, input_json, status, result_json, error_kind, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (request_id, input_json, status, result_json, error_kind, created_at,
+                 original_result_json, edited, confirmed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record.request_id,
@@ -79,13 +97,17 @@ class SQLiteStorage:
                     record.result.model_dump_json() if record.result else None,
                     record.error_kind,
                     record.created_at,
+                    record.original_result.model_dump_json() if record.original_result else None,
+                    int(record.edited),
+                    int(record.confirmed),
                 ),
             )
 
     def get(self, request_id: str) -> StoredRequest | None:
         with sqlite3.connect(self.db_path) as connection:
             row = connection.execute(
-                "SELECT request_id, input_json, status, result_json, error_kind, created_at "
+                "SELECT request_id, input_json, status, result_json, error_kind, created_at, "
+                "original_result_json, edited, confirmed "
                 "FROM requests WHERE request_id = ?",
                 (request_id,),
             ).fetchone()
@@ -100,6 +122,9 @@ class SQLiteStorage:
             input=ListingInput.model_validate_json(row[1]),
             status=row[2],
             result=ListingResult.model_validate(json.loads(row[3])) if row[3] else None,
+            original_result=ListingResult.model_validate(json.loads(row[6])) if row[6] else None,
+            edited=bool(row[7]),
+            confirmed=bool(row[8]),
             error_kind=row[4],
             created_at=row[5],
         )
