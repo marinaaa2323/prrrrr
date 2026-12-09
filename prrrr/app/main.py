@@ -7,6 +7,8 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from app.budget import DailyBudget
 from app.gateway import ProviderGateway
+from app.errors import ERROR_CATALOG
+from app.reliability import CircuitBreaker, TTLCache, UserRateLimit
 from app.models import (
     ErrorEnvelope,
     HealthResponse,
@@ -74,7 +76,26 @@ def create_app(settings=None, storage_override=None, provider_override=None):
             live_provider=live_provider,
         )
 
-    gateway = ProviderGateway(provider)
+    breaker = CircuitBreaker(settings.breaker_threshold, settings.breaker_recovery_s)
+    fallback = None if provider_override is not None else MockProvider(
+        "mock-listing-v1",
+        delay_ms=min(settings.mock_delay_ms, 250),
+    ) if settings.llm_fallback == "mock" else None
+    gateway = ProviderGateway(
+        provider,
+        fallback=fallback,
+        breaker=breaker,
+        telemetry=telemetry,
+        retry_attempts=settings.retry_attempts,
+        retry_base_s=settings.retry_base_s,
+        retry_max_s=settings.retry_max_s,
+        attempt_timeout_s=settings.attempt_timeout_s,
+        idle_timeout_s=settings.idle_timeout_s,
+        total_timeout_s=settings.total_timeout_s,
+        concurrency=settings.provider_concurrency,
+    )
+    cache = TTLCache(settings.db_path, ttl_seconds=settings.cache_ttl_s) if settings.cache_enabled else None
+    user_limits = UserRateLimit(settings.user_rate_limit, settings.user_rate_window_s)
     template = PromptTemplate.load(settings.template_path)
     is_live = settings.llm_provider == "openai_compat" or (
         settings.llm_provider == "recorded"
@@ -94,6 +115,11 @@ def create_app(settings=None, storage_override=None, provider_override=None):
         DailyBudget(settings.db_path, settings.budget_daily_usd),
         max_cost,
         settings.max_output_tokens,
+        cache=cache,
+        cache_enabled=settings.cache_enabled,
+        template_version="listing-template-v1",
+        schema_version="ListingResult@1",
+        ai_enabled=settings.ai_enabled,
     )
 
     app.state.settings = settings
@@ -101,9 +127,13 @@ def create_app(settings=None, storage_override=None, provider_override=None):
     app.state.provider = provider
     app.state.service = service
     app.state.telemetry = telemetry
-    idempotency: dict[str, str] = {}
+    app.state.breaker = breaker
+    app.state.gateway = gateway
 
     def status_for(error_kind: str) -> int:
+        catalog_status = ERROR_CATALOG.get(error_kind)
+        if catalog_status:
+            return catalog_status[0]
         return {
             "validation_error": 422,
             "not_found": 404,
@@ -140,7 +170,7 @@ def create_app(settings=None, storage_override=None, provider_override=None):
         )
         headers = {"X-Request-ID": request_id}
         if error.kind in {"rate_limit", "budget"}:
-            headers["Retry-After"] = "60"
+            headers["Retry-After"] = str(int(error.retry_after or 60))
         return JSONResponse(
             status_code=status_for(error.kind),
             content=envelope.model_dump(),
@@ -171,6 +201,23 @@ def create_app(settings=None, storage_override=None, provider_override=None):
             headers={"X-Request-ID": request_id},
         )
 
+    @app.exception_handler(Exception)
+    async def internal_error_handler(request: Request, error: Exception):
+        request_id = getattr(request.state, "request_id", new_request_id())
+        envelope = ErrorEnvelope(error={
+            "kind": "internal",
+            "message": "Сталася несподівана помилка застосунку",
+            "retryable": False,
+            "request_id": request_id,
+        })
+        if hasattr(app.state, "telemetry"):
+            app.state.telemetry.emit(request_id, "api", "unhandled_exception", "failed", error_kind="internal")
+        return JSONResponse(
+            status_code=500,
+            content=envelope.model_dump(),
+            headers={"X-Request-ID": request_id},
+        )
+
     @app.get("/", include_in_schema=False)
     async def index():
         static_path = Path(__file__).parent / "static" / "index.html"
@@ -195,7 +242,12 @@ def create_app(settings=None, storage_override=None, provider_override=None):
                 else "real"
             ),
             storage=storage_ok,
-            extra={"index": "not_loaded", "verifier": "planned_for_pr16"},
+            extra={
+                "index": "not_loaded",
+                "verifier": "planned_for_pr16",
+                "breaker": breaker.snapshot()["state"],
+                "ai_enabled": "true" if settings.ai_enabled else "false",
+            },
             uptime_s=int(time.monotonic() - started_at),
         )
 
@@ -228,7 +280,22 @@ def create_app(settings=None, storage_override=None, provider_override=None):
         listing: ListingInput,
         response: Response,
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+        cache_control: str | None = Header(default=None, alias="X-Cache-Control"),
     ):
+        allowed, retry_after = user_limits.check("local")
+        if not allowed:
+            request_id = new_request_id()
+            envelope = ErrorEnvelope(error={
+                "kind": "user_rate_limit",
+                "message": "Занадто багато запитів за короткий час",
+                "retryable": True,
+                "request_id": request_id,
+            })
+            return JSONResponse(
+                status_code=429,
+                content=envelope.model_dump(),
+                headers={"Retry-After": str(retry_after), "X-Request-ID": request_id},
+            )
         request_id = idempotency_key or new_request_id()
         if idempotency_key:
             existing = storage.get(request_id)
@@ -238,7 +305,11 @@ def create_app(settings=None, storage_override=None, provider_override=None):
         response.headers["X-Request-ID"] = request_id
         telemetry.emit(request_id, "api", "POST /api/listings", "started")
         try:
-            result = await service.create_listing(listing, request_id)
+            result = await service.create_listing(
+                listing,
+                request_id,
+                bypass_cache=cache_control == "bypass",
+            )
             return result
         except ProviderError as error:
             envelope = ErrorEnvelope(
@@ -252,7 +323,7 @@ def create_app(settings=None, storage_override=None, provider_override=None):
             telemetry.emit(request_id, "api", "POST /api/listings", "failed", error_kind=error.kind)
             headers = {"X-Request-ID": request_id}
             if error.kind in {"rate_limit", "budget"}:
-                headers["Retry-After"] = "60"
+                headers["Retry-After"] = str(int(error.retry_after or 60))
             body = envelope.model_dump()
             if error.kind in {"pii_detected", "restricted_item"}:
                 body["fields"] = {"free_text": [error.message]}

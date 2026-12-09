@@ -1,0 +1,82 @@
+[
+  {
+    "scenario": "timeout",
+    "http_status": 504,
+    "kind": "timeout",
+    "request_id": "reliability-timeout",
+    "retry_after": null,
+    "breaker": "closed",
+    "error_body": {
+      "error": {
+        "kind": "timeout",
+        "message": "Провайдер не відповів у встановлений час",
+        "retryable": true,
+        "request_id": "reliability-timeout"
+      }
+    }
+  },
+  {
+    "scenario": "rate_limit",
+    "http_status": 429,
+    "kind": "rate_limit",
+    "request_id": "reliability-rate_limit",
+    "retry_after": "60",
+    "breaker": "closed",
+    "error_body": {
+      "error": {
+        "kind": "rate_limit",
+        "message": "Досягнуто ліміт провайдера",
+        "retryable": true,
+        "request_id": "reliability-rate_limit"
+      }
+    }
+  },
+  {
+    "scenario": "unavailable",
+    "http_status": 503,
+    "kind": "provider_unavailable",
+    "request_id": "reliability-unavailable",
+    "retry_after": null,
+    "breaker": "closed",
+    "error_body": {
+      "error": {
+        "kind": "provider_unavailable",
+        "message": "Провайдер тимчасово недоступний",
+        "retryable": true,
+        "request_id": "reliability-unavailable"
+      }
+    }
+  },
+  {
+    "scenario": "auth",
+    "http_status": 502,
+    "kind": "auth",
+    "request_id": "reliability-auth",
+    "retry_after": null,
+    "breaker": "closed",
+    "error_body": {
+      "error": {
+        "kind": "auth",
+        "message": "Не вдалося автентифікуватися в провайдера",
+        "retryable": false,
+        "request_id": "reliability-auth"
+      }
+    }
+  },
+  {
+    "scenario": "mid_stream",
+    "http_status": 504,
+    "kind": "mid_stream",
+    "request_id": "reliability-mid_stream",
+    "retry_after": null,
+    "breaker": "closed",
+    "error_body": {
+      "error": {
+        "kind": "mid_stream",
+        "message": "Потокова відповідь перервалася",
+        "retryable": true,
+        "request_id": "reliability-mid_stream"
+      }
+    }
+  }
+]

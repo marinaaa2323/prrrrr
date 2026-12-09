@@ -27,6 +27,21 @@ class Settings:
     output_price_per_million: float = 2.50
     max_context_tokens: int = 3500
     max_output_tokens: int = 500
+    ai_enabled: bool = True
+    llm_fallback: str = "mock"
+    total_timeout_s: float = 35.0
+    attempt_timeout_s: float = 8.0
+    idle_timeout_s: float = 5.0
+    retry_attempts: int = 2
+    retry_base_s: float = 0.25
+    retry_max_s: float = 2.0
+    breaker_threshold: int = 3
+    breaker_recovery_s: float = 30.0
+    user_rate_limit: int = 10
+    user_rate_window_s: float = 60.0
+    provider_concurrency: int = 3
+    cache_enabled: bool = True
+    cache_ttl_s: float = 300.0
 
 
 def _git_version() -> str:
@@ -67,6 +82,21 @@ def load_settings(env_file: str | None = None) -> Settings:
     output_price = float(os.getenv("LLM_OUTPUT_PRICE_PER_MILLION", "2.50"))
     max_context_tokens = int(os.getenv("MAX_CONTEXT_TOKENS", "3500"))
     max_output_tokens = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "500"))
+    ai_enabled = os.getenv("AI_ENABLED", "1").strip() not in {"0", "false", "no"}
+    llm_fallback = os.getenv("LLM_FALLBACK", "mock").strip().lower()
+    total_timeout_s = float(os.getenv("LLM_TOTAL_TIMEOUT_S", "35"))
+    attempt_timeout_s = float(os.getenv("LLM_ATTEMPT_TIMEOUT_S", "8"))
+    idle_timeout_s = float(os.getenv("LLM_IDLE_TIMEOUT_S", "5"))
+    retry_attempts = int(os.getenv("LLM_RETRY_ATTEMPTS", "2"))
+    retry_base_s = float(os.getenv("LLM_RETRY_BASE_S", "0.25"))
+    retry_max_s = float(os.getenv("LLM_RETRY_MAX_S", "2"))
+    breaker_threshold = int(os.getenv("BREAKER_FAILURE_THRESHOLD", "3"))
+    breaker_recovery_s = float(os.getenv("BREAKER_RECOVERY_S", "30"))
+    user_rate_limit = int(os.getenv("USER_RATE_LIMIT", "10"))
+    user_rate_window_s = float(os.getenv("USER_RATE_WINDOW_S", "60"))
+    provider_concurrency = int(os.getenv("PROVIDER_CONCURRENT_LIMIT", "3"))
+    cache_enabled = os.getenv("CACHE_ENABLED", "1").strip() not in {"0", "false", "no"}
+    cache_ttl_s = float(os.getenv("CACHE_TTL_S", "300"))
 
     if timeout <= 0:
         raise ValueError("LLM_TIMEOUT_S must be greater than zero")
@@ -74,12 +104,28 @@ def load_settings(env_file: str | None = None) -> Settings:
         raise ValueError("MOCK_DELAY_MS must not be negative")
     if not 0 <= failure_rate <= 1:
         raise ValueError("MOCK_FAILURE_RATE must be between 0 and 1")
-    if failure_kind not in {"timeout", "rate_limit", "unavailable", "invalid_json", "mid_stream"}:
+    if failure_kind not in {"timeout", "rate_limit", "unavailable", "invalid_json", "mid_stream", "auth", "bad_request"}:
         raise ValueError("Unsupported MOCK_FAILURE_KIND")
     if budget_daily_usd <= 0 or input_price < 0 or output_price < 0:
         raise ValueError("Budget must be positive and token prices must not be negative")
     if max_context_tokens < 512 or max_output_tokens < 1:
         raise ValueError("Token budgets are outside supported limits")
+    if llm_fallback not in {"mock", "none"}:
+        raise ValueError("LLM_FALLBACK must be one of: mock, none")
+    if total_timeout_s <= 0 or attempt_timeout_s <= 0 or idle_timeout_s <= 0:
+        raise ValueError("LLM timeouts must be positive")
+    if attempt_timeout_s >= total_timeout_s:
+        raise ValueError("LLM_ATTEMPT_TIMEOUT_S must leave time below total timeout")
+    if retry_attempts < 1 or retry_attempts > 3:
+        raise ValueError("LLM_RETRY_ATTEMPTS must be from 1 to 3")
+    if retry_base_s < 0 or retry_max_s < retry_base_s:
+        raise ValueError("Retry backoff values are invalid")
+    if breaker_threshold < 1 or breaker_recovery_s <= 0:
+        raise ValueError("Circuit breaker settings are invalid")
+    if user_rate_limit < 1 or user_rate_window_s <= 0:
+        raise ValueError("User rate limit settings are invalid")
+    if provider_concurrency < 1 or cache_ttl_s <= 0:
+        raise ValueError("Concurrency or cache settings are invalid")
 
     version = os.getenv("APP_VERSION", "").strip() or _git_version()
     db_path = os.getenv("DB_PATH", "data/app.db")
@@ -117,4 +163,19 @@ def load_settings(env_file: str | None = None) -> Settings:
         output_price_per_million=output_price,
         max_context_tokens=max_context_tokens,
         max_output_tokens=max_output_tokens,
+        ai_enabled=ai_enabled,
+        llm_fallback=llm_fallback,
+        total_timeout_s=total_timeout_s,
+        attempt_timeout_s=attempt_timeout_s,
+        idle_timeout_s=idle_timeout_s,
+        retry_attempts=retry_attempts,
+        retry_base_s=retry_base_s,
+        retry_max_s=retry_max_s,
+        breaker_threshold=breaker_threshold,
+        breaker_recovery_s=breaker_recovery_s,
+        user_rate_limit=user_rate_limit,
+        user_rate_window_s=user_rate_window_s,
+        provider_concurrency=provider_concurrency,
+        cache_enabled=cache_enabled,
+        cache_ttl_s=cache_ttl_s,
     )

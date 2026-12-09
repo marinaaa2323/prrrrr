@@ -78,7 +78,13 @@ class OpenAICompatProvider(BaseProvider):
         except APITimeoutError as error:
             raise ProviderError("timeout", "Час очікування AI-провайдера вичерпано", True) from error
         except RateLimitError as error:
-            raise ProviderError("rate_limit", "AI-провайдер обмежив частоту запитів", True) from error
+            retry_after = getattr(error, "retry_after", None)
+            raise ProviderError(
+                "rate_limit",
+                "AI-провайдер обмежив частоту запитів",
+                True,
+                retry_after=retry_after,
+            ) from error
         except (APIConnectionError, InternalServerError) as error:
             raise ProviderError("unavailable", "AI-провайдер тимчасово недоступний", True) from error
         except AuthenticationError as error:

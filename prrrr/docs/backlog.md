@@ -45,3 +45,12 @@
 - Синхронний запит задокументований як рішення замість SSE; довга фоновая задача не є частиною поточного контракта.
 - Додано скасування очікування, `Idempotency-Key`, відновлення запису, origin/checks/missing/sources, редагування й двічі безпечне підтвердження.
 - Додано перелік станів у `docs/ui-states.md`, SVG-знімки порожнього й результатного станів і повний API happy/failure тест.
+
+## Статус ПР18: надійність
+
+- Додано карту залежностей і сценарії збоїв у `docs/reliability.md`.
+- Додано three-level timeout, jitter retry, provider semaphore, circuit breaker, user limit і daily budget integration.
+- Додано cache, cache bypass і позначку provider_kind=cache.
+- Додано allowlist JSONL telemetry з ротацією та загальний internal exception handler.
+- Додано навмисні сценарії та cache compare scripts.
+- 42 автоматичні тести проходять.

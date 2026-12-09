@@ -1,5 +1,7 @@
 import re
 import time
+import json
+import hashlib
 
 from app.budget import DailyBudget
 from app.models import (
@@ -46,6 +48,11 @@ class ListingService:
         budget: DailyBudget | None = None,
         budget_reserve_usd: float = 0,
         max_output_tokens: int = 500,
+        cache=None,
+        cache_enabled: bool = True,
+        template_version: str = "listing-template-v1",
+        schema_version: str = "ListingResult@1",
+        ai_enabled: bool = True,
     ):
         self.gateway = gateway
         self.storage = storage
@@ -54,11 +61,64 @@ class ListingService:
         self.budget = budget
         self.budget_reserve_usd = budget_reserve_usd
         self.max_output_tokens = max_output_tokens
+        self.cache = cache
+        self.cache_enabled = cache_enabled
+        self.template_version = template_version
+        self.schema_version = schema_version
+        self.ai_enabled = ai_enabled
 
-    async def create_listing(self, listing: ListingInput, request_id: str | None = None) -> ListingResult:
+    async def create_listing(
+        self,
+        listing: ListingInput,
+        request_id: str | None = None,
+        bypass_cache: bool = False,
+    ) -> ListingResult:
         request_id = request_id or new_request_id()
         started = time.perf_counter()
         self.telemetry.emit(request_id, "service", "create_listing.start", "started")
+        if not self.ai_enabled:
+            raise ProviderError("not_implemented", "AI-функція вимкнена конфігурацією", False)
+
+        cache_key = None
+        if self.cache and self.cache_enabled:
+            photo_hashes = [
+                hashlib.sha256(photo.data_uri.encode("utf-8")).hexdigest()
+                for photo in listing.photos
+            ]
+            parameters = listing.model_dump(exclude={"photos"})
+            parameters["photo_sha256"] = photo_hashes
+            cache_key = self.cache.make_key(
+                "local",
+                getattr(self.gateway.provider, "model", "unknown"),
+                self.template_version,
+                self.schema_version,
+                parameters,
+            )
+            if bypass_cache:
+                self.cache.bypass(cache_key)
+            else:
+                cached = self.cache.get(cache_key)
+                if cached:
+                    result = ListingResult.model_validate(cached)
+                    result = result.model_copy(update={"provider_kind": "cache"})
+                    self.telemetry.emit(
+                        request_id,
+                        "cache",
+                        "listing",
+                        "hit",
+                        cached=True,
+                        cache_hit=True,
+                    )
+                    self.storage.save(
+                        StoredRequest(
+                            request_id=request_id,
+                            input=listing.model_copy(update={"free_text": "", "photos": []}),
+                            status="completed",
+                            result=result,
+                            original_result=result,
+                        )
+                    )
+                    return result
 
         combined_text = f"{listing.brand} {listing.free_text}"
         if (
@@ -110,6 +170,7 @@ class ListingService:
                     provider_kind = (
                         "mock" if provider_response.provider == "mock"
                         else "recorded" if provider_response.provider == "recorded"
+                        else "fallback" if provider_response.provider == "fallback"
                         else "main"
                     )
                     unknown_attributes = [
@@ -157,6 +218,9 @@ class ListingService:
                     continue
 
                 self._store_safe_result(request_id, listing, result)
+                if cache_key:
+                    self.cache.set(cache_key, result.model_dump())
+                    self.telemetry.emit(request_id, "cache", "listing", "miss", cached=False, cache_hit=False)
                 if self.budget and self.budget_reserve_usd:
                     self.budget.settle(request_id, total_cost)
                 self.telemetry.emit(

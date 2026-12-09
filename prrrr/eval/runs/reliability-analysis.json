@@ -1,0 +1,18 @@
+{
+  "events": 68,
+  "duration_by_stage": {},
+  "errors_by_kind": {
+    "timeout": 10,
+    "rate_limit": 10,
+    "provider_unavailable": 10,
+    "internal": 4,
+    "mid_stream": 10,
+    "auth": 4
+  },
+  "retry_attempt_events": 8,
+  "cache_hits": 0,
+  "cache_misses": 0,
+  "cost_usd_by_day": {
+    "2026-12-09": 0.0
+  }
+}

@@ -235,3 +235,155 @@ def test_full_api_failure_format_and_ui_config(client):
     assert invalid.status_code == 422
     assert invalid.json()["error"]["kind"] == "validation_error"
     assert "city" in invalid.json()["fields"] or "price_uah" in invalid.json()["fields"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "status"),
+    [
+        ("validation_error", 422),
+        ("not_found", 404),
+        ("conflict", 409),
+        ("pii_detected", 422),
+        ("rate_limit", 429),
+        ("budget", 429),
+        ("timeout", 504),
+        ("provider_unavailable", 503),
+        ("invalid_output", 502),
+        ("auth", 502),
+        ("bad_request", 502),
+        ("context_budget", 413),
+        ("restricted_item", 422),
+        ("internal", 500),
+    ],
+)
+def test_error_catalog_statuses(kind, status):
+    from app.errors import ERROR_CATALOG
+
+    assert ERROR_CATALOG[kind][0] == status
+    assert isinstance(ERROR_CATALOG[kind][1], bool)
+
+
+def test_gateway_retries_transient_and_breaker_opens(settings):
+    from app.models import ListingResult, ProviderResponse, ProviderUsage, ProviderError, ListingAttributes
+    from app.reliability import CircuitBreaker
+    from app.gateway import ProviderGateway
+
+    class ScriptedProvider:
+        name = "scripted"
+        model = "scripted-v1"
+
+        def __init__(self):
+            self.calls = 0
+
+        async def generate(self, request):
+            self.calls += 1
+            if self.calls < 3:
+                raise ProviderError("timeout", "timeout", True)
+            return ProviderResponse(
+                provider="scripted",
+                model="scripted-v1",
+                model_version="scripted-v1",
+                result=ListingResult(
+                    title="Куртка Mango",
+                    description="Куртка Mango в гарному стані.",
+                    attributes=ListingAttributes(type="куртка", brand="Mango", size="M", color="сірий", condition="як нове"),
+                    price_uah=1200,
+                    city="Львів",
+                    warnings=[],
+                ),
+                usage=ProviderUsage(input_tokens=1, output_tokens=1, cost_usd=0, elapsed_ms=1, ttft_ms=None),
+            )
+
+    provider = ScriptedProvider()
+    breaker = CircuitBreaker(failure_threshold=10, recovery_seconds=30)
+    gateway = ProviderGateway(
+        provider,
+        breaker=breaker,
+        retry_attempts=3,
+        retry_base_s=0,
+        retry_max_s=0,
+        attempt_timeout_s=1,
+        total_timeout_s=5,
+    )
+    listing = ListingInput(**VALID_INPUT)
+    request = PromptContextBuilder(
+        InMemoryStorage(),
+        PromptTemplate.load(settings.template_path),
+        settings.max_context_tokens,
+    ).build("reliability-request", listing, settings.max_output_tokens)
+    response = asyncio.run(gateway.generate(request))
+    assert response.provider == "scripted"
+    assert provider.calls == 3
+    assert breaker.snapshot()["state"] == "closed"
+
+
+def test_cache_hit_bypass_and_secret_free_log(settings, tmp_path):
+    app = create_app(
+        settings=settings,
+        storage_override=InMemoryStorage(),
+        provider_override=MockProvider("mock-listing-v1", delay_ms=1),
+    )
+    with TestClient(app) as cached_client:
+        first = cached_client.post(
+            "/api/listings",
+            json=VALID_INPUT,
+            headers={"Idempotency-Key": "cache-first"},
+        )
+        second = cached_client.post(
+            "/api/listings",
+            json=VALID_INPUT,
+            headers={"Idempotency-Key": "cache-second"},
+        )
+        bypass = cached_client.post(
+            "/api/listings",
+            json=VALID_INPUT,
+            headers={"Idempotency-Key": "cache-bypass", "X-Cache-Control": "bypass"},
+        )
+    assert first.status_code == second.status_code == bypass.status_code == 200
+    log_text = open(settings.log_file, encoding="utf-8").read()
+    assert "cache-first" in log_text
+    assert "cache-second" in log_text
+    assert "AIza" not in log_text
+    assert "sk-" not in log_text
+    assert "+380991234567" not in log_text
+
+
+def test_ai_disable_switch(settings):
+    disabled = settings.__class__(**{**settings.__dict__, "ai_enabled": False})
+    app = create_app(
+        settings=disabled,
+        storage_override=InMemoryStorage(),
+        provider_override=MockProvider("mock-listing-v1", delay_ms=1),
+    )
+    with TestClient(app) as disabled_client:
+        response = disabled_client.post("/api/listings", json=VALID_INPUT)
+    assert response.status_code == 501
+    assert response.json()["error"]["kind"] == "not_implemented"
+
+
+def test_circuit_breaker_opens_and_does_not_call_provider():
+    from app.reliability import CircuitBreaker
+
+    breaker = CircuitBreaker(failure_threshold=2, recovery_seconds=30)
+    breaker.record_failure("timeout")
+    assert breaker.snapshot()["state"] == "closed"
+    breaker.record_failure("unavailable")
+    assert breaker.snapshot()["state"] == "open"
+    assert breaker.allow_request() is False
+    breaker.record_success()
+    assert breaker.snapshot()["state"] == "closed"
+
+
+def test_user_and_fallback_limits(settings):
+    limited = settings.__class__(**{**settings.__dict__, "user_rate_limit": 1, "llm_fallback": "mock"})
+    app = create_app(
+        settings=limited,
+        storage_override=InMemoryStorage(),
+    )
+    with TestClient(app) as limited_client:
+        first = limited_client.post("/api/listings", json=VALID_INPUT)
+        second = limited_client.post("/api/listings", json=VALID_INPUT)
+    assert first.status_code == 200
+    assert second.status_code == 429
+    assert second.headers["Retry-After"]
+    assert second.json()["error"]["kind"] == "user_rate_limit"

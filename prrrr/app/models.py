@@ -165,6 +165,7 @@ class ProviderError(Exception):
         retryable: bool,
         repair_hint: str | None = None,
         usage: ProviderUsage | None = None,
+        retry_after: float | None = None,
     ):
         super().__init__(message)
         self.kind = kind
@@ -172,6 +173,7 @@ class ProviderError(Exception):
         self.retryable = retryable
         self.repair_hint = repair_hint
         self.usage = usage
+        self.retry_after = retry_after
 
 
 def new_request_id() -> str:

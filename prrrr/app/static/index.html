@@ -130,6 +130,7 @@
   let currentRequestId = null;
   let activeController = null;
   let stageTimer = null;
+  let bypassNextCache = false;
 
   function setState(text, kind = "") {
     state.textContent = text;
@@ -328,7 +329,11 @@
     try {
       const response = await fetch("/api/listings", {
         method: "POST",
-        headers: {"Content-Type":"application/json","Idempotency-Key":key},
+        headers: {
+          "Content-Type":"application/json",
+          "Idempotency-Key":key,
+          ...(bypassNextCache ? {"X-Cache-Control":"bypass"} : {})
+        },
         body: JSON.stringify(body),
         signal: activeController.signal
       });
@@ -341,6 +346,7 @@
         return;
       }
       const data = await response.json();
+      bypassNextCache = false;
       stopStages();
       stages.hidden = true;
       setBusy(false);
@@ -371,7 +377,7 @@
       const item = document.createElement("li"); item.textContent = text; return item;
     }));
     document.querySelector("#origin").textContent =
-      `${data.provider_kind === "mock" ? "Підставний mock-провайдер" : data.provider_kind === "recorded" ? "Записаний провайдер" : data.provider_kind === "fallback" ? "Запасний варіант" : "Основна модель"}${data.model ? `: ${data.model}` : ""}`;
+      `${data.provider_kind === "cache" ? "Кешована відповідь" : data.provider_kind === "mock" ? "Підставний mock-провайдер" : data.provider_kind === "recorded" ? "Записаний провайдер" : data.provider_kind === "fallback" ? "Запасний варіант" : "Основна модель"}${data.model ? `: ${data.model}` : ""}`;
     document.querySelector("#checks").textContent = (data.checks || []).join(", ") || "Перевірки не повернуті провайдером";
     const missing = data.missing || [];
     const missingNode = document.querySelector("#missing");
@@ -430,7 +436,10 @@
     }
   });
 
-  document.querySelector("#retry").addEventListener("click", () => form.requestSubmit());
+  document.querySelector("#retry").addEventListener("click", () => {
+    bypassNextCache = true;
+    form.requestSubmit();
+  });
 
   async function restoreRunningTask() {
     const requestId = sessionStorage.getItem("listing-request-id");

@@ -106,6 +106,8 @@ class MockProvider(BaseProvider):
             "unavailable": ("provider_unavailable", "Провайдер тимчасово недоступний", True),
             "invalid_json": ("invalid_output", "Провайдер повернув неструктурований результат", False),
             "mid_stream": ("mid_stream", "Потокова відповідь перервалася", True),
+            "auth": ("auth", "Не вдалося автентифікуватися в провайдера", False),
+            "bad_request": ("bad_request", "Провайдер відхилив некоректний запит", False),
         }
         kind, message, retryable = mapping[self.failure_kind]
         return ProviderError(kind, message, retryable)

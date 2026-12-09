@@ -1,0 +1,43 @@
+{"timestamp": "2026-12-09T17:54:07.425950+00:00", "request_id": "cache-compare-True-0", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.452079+00:00", "request_id": "cache-compare-True-0", "layer": "provider", "operation": "provider", "status": "completed", "attempt": 1, "error_kind": null, "duration_ms": null, "provider": "mock", "model": "mock-listing-v1"}
+{"timestamp": "2026-12-09T17:54:07.456940+00:00", "request_id": "cache-compare-True-0", "layer": "cache", "operation": "listing", "status": "miss", "cached": false, "cache_hit": false}
+{"timestamp": "2026-12-09T17:54:07.457107+00:00", "request_id": "cache-compare-True-0", "layer": "provider", "operation": "generate", "status": "completed", "provider": "mock", "model": "mock-listing-v1", "model_version": "mock-listing-v1", "template_version": "listing-v2", "context": [{"source": "prompt_template", "version": "listing-v2", "estimated_tokens": 204}, {"source": "structured_output_schema", "version": "ListingResult@1", "estimated_tokens": 437}, {"source": "scenario_storage", "version": "listing-rules-v1", "estimated_tokens": 26, "truncated": false}, {"source": "listing_fields", "version": "listing-input-v1", "estimated_tokens": 50, "truncated": false}, {"source": "untrusted_text", "version": "delimited-v1", "estimated_tokens": 9, "truncated": false}, {"source": "photos", "version": "image-data-uri-v1", "count": 0, "size_bytes": [], "estimated_tokens": 0}, {"source": "output_reserve", "version": "configured", "tokens": 500}], "cost_usd": 0.0, "elapsed_ms": 31}
+{"timestamp": "2026-12-09T17:54:07.457323+00:00", "request_id": "cache-compare-True-0", "layer": "service", "operation": "create_listing", "status": "completed"}
+{"timestamp": "2026-12-09T17:54:07.457442+00:00", "request_id": "cache-compare-True-1", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.458860+00:00", "request_id": "cache-compare-True-1", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.459084+00:00", "request_id": "cache-compare-True-2", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.459528+00:00", "request_id": "cache-compare-True-2", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.459623+00:00", "request_id": "cache-compare-True-3", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.459970+00:00", "request_id": "cache-compare-True-3", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.460057+00:00", "request_id": "cache-compare-True-4", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.460367+00:00", "request_id": "cache-compare-True-4", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.460449+00:00", "request_id": "cache-compare-True-5", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.460789+00:00", "request_id": "cache-compare-True-5", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.460872+00:00", "request_id": "cache-compare-True-6", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.461191+00:00", "request_id": "cache-compare-True-6", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.461272+00:00", "request_id": "cache-compare-True-7", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.461581+00:00", "request_id": "cache-compare-True-7", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.461740+00:00", "request_id": "cache-compare-True-8", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.462092+00:00", "request_id": "cache-compare-True-8", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.462173+00:00", "request_id": "cache-compare-True-9", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.462485+00:00", "request_id": "cache-compare-True-9", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.462564+00:00", "request_id": "cache-compare-True-10", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.462911+00:00", "request_id": "cache-compare-True-10", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.462992+00:00", "request_id": "cache-compare-True-11", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.463360+00:00", "request_id": "cache-compare-True-11", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.463441+00:00", "request_id": "cache-compare-True-12", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.463775+00:00", "request_id": "cache-compare-True-12", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.463868+00:00", "request_id": "cache-compare-True-13", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.464270+00:00", "request_id": "cache-compare-True-13", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.464362+00:00", "request_id": "cache-compare-True-14", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.464722+00:00", "request_id": "cache-compare-True-14", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.464822+00:00", "request_id": "cache-compare-True-15", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.465195+00:00", "request_id": "cache-compare-True-15", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.465281+00:00", "request_id": "cache-compare-True-16", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.465619+00:00", "request_id": "cache-compare-True-16", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.465760+00:00", "request_id": "cache-compare-True-17", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.466167+00:00", "request_id": "cache-compare-True-17", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.466258+00:00", "request_id": "cache-compare-True-18", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.466592+00:00", "request_id": "cache-compare-True-18", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
+{"timestamp": "2026-12-09T17:54:07.466677+00:00", "request_id": "cache-compare-True-19", "layer": "service", "operation": "create_listing.start", "status": "started"}
+{"timestamp": "2026-12-09T17:54:07.467439+00:00", "request_id": "cache-compare-True-19", "layer": "cache", "operation": "listing", "status": "hit", "cached": true, "cache_hit": true}
